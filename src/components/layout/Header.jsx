@@ -1,7 +1,13 @@
 import React from "react";
 import { navItems } from "../../utils";
 
-export function Header({ isNavOpen, onToggleNav, onNavigate }) {
+export function Header({
+  isNavOpen,
+  onToggleNav,
+  onNavigate,
+  brandHref = "#intro",
+  linkBuilder = (id) => `#${id}`,
+}) {
   return (
     <>
       <button
@@ -17,14 +23,14 @@ export function Header({ isNavOpen, onToggleNav, onNavigate }) {
       </button>
 
       <aside className="site-sidebar">
-        <a className="brand-mark" href="#intro" aria-label="Back to intro section" onClick={onNavigate}>
+        <a className="brand-mark" href={brandHref} aria-label="Back to intro section" onClick={onNavigate}>
           <span>LAH</span>
         </a>
         <nav className="site-nav" aria-label="Primary">
           <ul id="primary-navigation" className="nav-list">
             {navItems.map((item) => (
               <li key={item.id}>
-                <a href={`#${item.id}`} onClick={onNavigate}>
+                <a href={linkBuilder(item.id)} onClick={onNavigate}>
                   <span>{item.label}</span>
                 </a>
               </li>

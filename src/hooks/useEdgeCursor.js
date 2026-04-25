@@ -1,0 +1,43 @@
+import { useRef, useState } from "react";
+
+export function useEdgeCursor() {
+  const shellRef = useRef(null);
+  const [cursor, setCursor] = useState({ visible: false, side: null, x: 0, y: 0 });
+
+  const handlePointerMove = (event) => {
+    const shell = shellRef.current;
+    if (!shell) {
+      return;
+    }
+
+    const rect = shell.getBoundingClientRect();
+    const relativeX = event.clientX - rect.left;
+    const relativeY = event.clientY - rect.top;
+    const edgeSize = Math.min(120, rect.width * 0.12);
+
+    let side = null;
+    if (relativeX <= edgeSize) {
+      side = "left";
+    } else if (relativeX >= rect.width - edgeSize) {
+      side = "right";
+    }
+
+    setCursor({
+      visible: Boolean(side),
+      side,
+      x: relativeX,
+      y: relativeY,
+    });
+  };
+
+  const resetCursor = () => {
+    setCursor({ visible: false, side: null, x: 0, y: 0 });
+  };
+
+  return {
+    shellRef,
+    cursor,
+    handlePointerMove,
+    resetCursor,
+  };
+}

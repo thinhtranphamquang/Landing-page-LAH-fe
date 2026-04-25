@@ -1,0 +1,100 @@
+import React, { useMemo, useState } from "react";
+import { CookieBanner } from "../components/elements";
+import { Footer, StoreNavbar } from "../components/layout";
+import { findStoreProduct } from "../utils";
+
+function getProductIdFromPath() {
+  if (typeof window === "undefined") {
+    return "";
+  }
+
+  const segments = window.location.pathname.split("/").filter(Boolean);
+  return segments[segments.length - 1] ?? "";
+}
+
+function formatPrice(price) {
+  return `$${price.toFixed(2)}`;
+}
+
+export function ProductPage() {
+  const productId = getProductIdFromPath();
+  const product = useMemo(() => findStoreProduct(productId), [productId]);
+  const [quantity, setQuantity] = useState(1);
+
+  if (!product) {
+    return (
+      <div className="page-shell theme-store">
+        <StoreNavbar />
+        <main className="site-main store-page-main product-page-main">
+          <section className="product-not-found">
+            <p className="section-index">Store Product</p>
+            <h1>Product not found</h1>
+            <a className="action-button" href="/store">
+              Back to Store
+            </a>
+          </section>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  const decreaseQuantity = () => setQuantity((current) => Math.max(1, current - 1));
+  const increaseQuantity = () => setQuantity((current) => Math.min(10, current + 1));
+
+  return (
+    <div className="page-shell theme-store">
+      <StoreNavbar />
+      <main className="site-main store-page-main product-page-main">
+        <div className="product-layout">
+          <div className="product-media">
+            <img src={product.imageUrl} alt={`${product.title} ${product.type}`} />
+          </div>
+
+          <section className="product-details">
+            <header className="product-header">
+              <h1>
+                {product.title} {product.type}
+              </h1>
+              <p className="product-price">{formatPrice(product.price)}</p>
+              <span className={`product-status${product.status === "PRE-ORDER" ? " is-preorder" : ""}`}>
+                {product.status}
+              </span>
+            </header>
+
+            <div className="product-quantity-block">
+              <p>Quantity</p>
+              <div className="product-quantity-controls" aria-label="Quantity selector">
+                <button type="button" onClick={decreaseQuantity} aria-label="Decrease quantity">
+                  -
+                </button>
+                <span>{quantity}</span>
+                <button type="button" onClick={increaseQuantity} aria-label="Increase quantity">
+                  +
+                </button>
+              </div>
+            </div>
+
+            <button className="product-add-to-cart" type="button" aria-label={`Add ${product.title} to cart`}>
+              Add to cart
+            </button>
+
+            <p className="product-ships-on">Ships on: {product.shipsOn}</p>
+
+            <div className="product-note">
+              <p>{product.availabilityNote}</p>
+            </div>
+
+            <div className="product-description">
+              {product.description.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+          </section>
+        </div>
+      </main>
+      <Footer />
+      <CookieBanner />
+    </div>
+  );
+}
