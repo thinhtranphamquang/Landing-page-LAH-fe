@@ -16,7 +16,7 @@ export function Store() {
               <a
                 key={item.title}
                 className="store-pill"
-                href={item.href}
+                href={`/store?category=${item.title.toLowerCase()}`}
                 role="listitem"
                 aria-label={`Open ${item.title}`}
               >
