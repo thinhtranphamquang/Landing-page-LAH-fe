@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from "react";
 
 export function useMusicInteraction(items) {
   const [isPaused, setIsPaused] = useState(false);
+  const [offsetIndex, setOffsetIndex] = useState(0);
   const [cursor, setCursor] = useState({ visible: false, side: null, x: 0, y: 0 });
   const shellRef = useRef(null);
   const loopedItems = useMemo(() => [...items, ...items], [items]);
@@ -36,13 +37,30 @@ export function useMusicInteraction(items) {
     setCursor({ visible: false, side: null, x: 0, y: 0 });
   };
 
+  const goToPrevious = () => {
+    setIsPaused(false);
+    setOffsetIndex((current) => (current - 1 + items.length) % items.length);
+  };
+
+  const goToNext = () => {
+    setIsPaused(false);
+    setOffsetIndex((current) => (current + 1) % items.length);
+  };
+
+  const resume = () => {
+    setIsPaused(false);
+  };
+
   return {
     isPaused,
+    offsetIndex,
     cursor,
     loopedItems,
     shellRef,
     pause: () => setIsPaused(true),
-    resume: () => setIsPaused(false),
+    resume,
+    goToPrevious,
+    goToNext,
     handleShellMouseMove,
     resetCursor,
   };
