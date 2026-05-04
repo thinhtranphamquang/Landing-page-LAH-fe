@@ -76,10 +76,11 @@ export const newsItems = [
 
 export const videoItems = [
   {
-    title: "MARCIN LIVE IN SWIZERLAND 2025",
-    label: "Live Performance",
-    imageUrl: "https://i.ytimg.com/vi/gbO3Xeb-DoI/hqdefault.jpg",
-    url: "https://youtu.be/gbO3Xeb-DoI?si=K6JhLgpgUYSqA7py",
+    title: "Mr Giọt",
+    label: "New Video",
+    imageUrl: "https://i.ytimg.com/vi/SCTmhN9FW-M/hqdefault.jpg",
+    teaserUrl: "/videos/lah-video-teaser.mp4",
+    url: "https://www.youtube.com/watch?v=SCTmhN9FW-M",
   },
 ];
 
