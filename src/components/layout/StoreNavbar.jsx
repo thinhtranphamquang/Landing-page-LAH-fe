@@ -1,4 +1,5 @@
 import React from "react";
+import { useCart } from "../../context";
 
 function CartIcon() {
   return (
@@ -18,6 +19,8 @@ function CartIcon() {
 }
 
 export function StoreNavbar() {
+  const { itemCount, openCart } = useCart();
+
   return (
     <header className="store-navbar" aria-label="Store navigation">
       <a className="store-navbar-brand" href="/store" aria-label="Go to store home">
@@ -25,8 +28,9 @@ export function StoreNavbar() {
         <span className="store-navbar-brand-sub">OFFICIAL STORE</span>
       </a>
 
-      <button className="store-cart-button" type="button" aria-label="Open cart">
+      <button className="store-cart-button" type="button" aria-label={`Open cart, ${itemCount} items`} onClick={openCart}>
         <CartIcon />
+        {itemCount > 0 ? <span className="store-cart-count">{itemCount}</span> : null}
       </button>
     </header>
   );
