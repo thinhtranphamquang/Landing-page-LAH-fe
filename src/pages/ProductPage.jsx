@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { CookieBanner } from "../components/elements";
 import { Footer, StoreNavbar } from "../components/layout";
+import { useCart } from "../context";
 import { findStoreProduct } from "../utils";
 
 function getProductIdFromPath() {
@@ -20,6 +21,7 @@ export function ProductPage() {
   const productId = getProductIdFromPath();
   const product = useMemo(() => findStoreProduct(productId), [productId]);
   const [quantity, setQuantity] = useState(1);
+  const { addItem, openCart } = useCart();
 
   if (!product) {
     return (
@@ -41,6 +43,10 @@ export function ProductPage() {
 
   const decreaseQuantity = () => setQuantity((current) => Math.max(1, current - 1));
   const increaseQuantity = () => setQuantity((current) => Math.min(10, current + 1));
+  const handleAddToCart = () => {
+    addItem(product, quantity);
+    openCart();
+  };
 
   return (
     <div className="page-shell theme-store">
@@ -75,7 +81,12 @@ export function ProductPage() {
               </div>
             </div>
 
-            <button className="product-add-to-cart" type="button" aria-label={`Add ${product.title} to cart`}>
+            <button
+              className="product-add-to-cart"
+              type="button"
+              aria-label={`Add ${product.title} to cart`}
+              onClick={handleAddToCart}
+            >
               Add to cart
             </button>
 

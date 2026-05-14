@@ -1,17 +1,26 @@
 import React from "react";
-import { Home, ProductPage, StorePage } from "./pages";
+import { CartSidebar } from "./components/layout";
+import { CartProvider } from "./context";
+import { CheckoutPage, Home, ProductPage, StorePage } from "./pages";
 
 export default function App() {
   const pathname =
     typeof window !== "undefined" ? window.location.pathname.replace(/\/+$/, "") || "/" : "/";
 
-  if (pathname.startsWith("/store/product/")) {
-    return <ProductPage />;
+  let page = <Home />;
+
+  if (pathname === "/store/checkout") {
+    page = <CheckoutPage />;
+  } else if (pathname.startsWith("/store/product/")) {
+    page = <ProductPage />;
+  } else if (pathname === "/store") {
+    page = <StorePage />;
   }
 
-  if (pathname === "/store") {
-    return <StorePage />;
-  }
-
-  return <Home />;
+  return (
+    <CartProvider>
+      {page}
+      <CartSidebar />
+    </CartProvider>
+  );
 }
