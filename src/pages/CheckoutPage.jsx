@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { CookieBanner } from "../components/elements";
 import { Footer, StoreNavbar } from "../components/layout";
 import { useCart } from "../context";
+import { submitCheckout } from "../services/checkoutService";
 
 const paymentMethods = [
   { id: "momo", label: "MoMo", detail: "Local wallet" },
@@ -28,6 +29,7 @@ export function CheckoutPage() {
   const [emailError, setEmailError] = useState("");
   const [showPayment, setShowPayment] = useState(false);
   const [selectedPayment, setSelectedPayment] = useState("momo");
+  const [checkoutStatus, setCheckoutStatus] = useState({ message: "", error: false, submitting: false });
 
   const total = useMemo(() => subtotal, [subtotal]);
 
@@ -50,6 +52,31 @@ export function CheckoutPage() {
 
     setEmailError("");
     setShowPayment(true);
+  };
+
+  const handlePaymentSubmit = async () => {
+    if (!items.length) {
+      setCheckoutStatus({ message: "Your cart is empty.", error: true, submitting: false });
+      return;
+    }
+
+    setCheckoutStatus({ message: "", error: false, submitting: true });
+    const result = await submitCheckout({
+      customer: {
+        email: formValues.email.trim(),
+        firstName: formValues.firstName.trim(),
+        lastName: formValues.lastName.trim(),
+      },
+      items,
+      paymentMethod: selectedPayment,
+      total,
+    });
+
+    setCheckoutStatus({
+      message: result.message,
+      error: !result.ok,
+      submitting: false,
+    });
   };
 
   return (
@@ -167,6 +194,15 @@ export function CheckoutPage() {
                     <input type="text" placeholder="Name on card" />
                   </label>
                 </div>
+              ) : null}
+
+              <button className="checkout-continue-button" type="button" onClick={handlePaymentSubmit}>
+                {checkoutStatus.submitting ? "Processing..." : "Complete payment"}
+              </button>
+              {checkoutStatus.message ? (
+                <p className={`checkout-status${checkoutStatus.error ? " is-error" : ""}`}>
+                  {checkoutStatus.message}
+                </p>
               ) : null}
             </section>
           ) : null}
