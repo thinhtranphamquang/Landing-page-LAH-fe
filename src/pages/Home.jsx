@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { CookieBanner } from "../components/elements";
 import { Footer, Header, SocialSidebar } from "../components/layout";
-import { Intro, Music, News, Newsletter, Store, Video } from "../components/sections";
+import { Intro, Music, News, Newsletter, Store, Tour, Video } from "../components/sections";
 import { useActiveSection } from "../hooks";
 
 export function Home() {
@@ -22,6 +22,7 @@ export function Home() {
         <News />
         <Music />
         <Video />
+        <Tour />
         <Newsletter />
         <Store />
       </main>

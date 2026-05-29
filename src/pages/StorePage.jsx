@@ -1,12 +1,10 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { CookieBanner, CustomCursor } from "../components/elements";
 import { Footer, StoreNavbar } from "../components/layout";
 import { useEdgeCursor } from "../hooks";
 import { getCategories, getProducts } from "../services/storeService";
 
 const INITIAL_VISIBLE_COUNT = 6;
-const LOAD_MORE_STEP = 4;
-
 function getInitialCategory() {
   if (typeof window === "undefined") {
     return "music";
@@ -24,18 +22,16 @@ export function StorePage() {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [activeCategory, setActiveCategory] = useState(getInitialCategory);
-  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_COUNT);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [source, setSource] = useState("api");
   const { shellRef, cursor, handlePointerMove, resetCursor } = useEdgeCursor();
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchCategories = async () => {
-      try {
-        const data = await getCategories();
-        setCategories(data);
-      } catch (error) {
-        console.error(error);
-      }
+      const result = await getCategories();
+      setCategories(result.categories);
     };
 
     fetchCategories();
@@ -46,9 +42,15 @@ export function StorePage() {
       try {
         setLoading(true);
 
-        const data = await getProducts(activeCategory);
+        const result = await getProducts({
+          category: activeCategory,
+          page,
+          pageSize: INITIAL_VISIBLE_COUNT,
+        });
 
-        setProducts(data);
+        setProducts((current) => (page === 1 ? result.items : [...current, ...result.items]));
+        setHasMore(result.pagination.hasMore);
+        setSource(result.source);
       } catch (error) {
         console.error(error);
       } finally {
@@ -57,18 +59,12 @@ export function StorePage() {
     };
 
     fetchProducts();
-  }, [activeCategory]);
-
-  // const filteredProducts = useMemo(() => {
-  //   return products.filter((item) => item.category === activeCategory);
-  // }, [activeCategory]);
-
-  const visibleProducts = products.slice(0, visibleCount);
-  const hasMore = visibleCount < products.length;
+  }, [activeCategory, page]);
 
   const handleCategoryChange = (categoryId) => {
     setActiveCategory(categoryId);
-    setVisibleCount(INITIAL_VISIBLE_COUNT);
+    setProducts([]);
+    setPage(1);
 
     if (typeof window !== "undefined") {
       const nextUrl = `/store?category=${encodeURIComponent(categoryId)}`;
@@ -109,7 +105,7 @@ export function StorePage() {
           <CustomCursor visible={cursor.visible} side={cursor.side} x={cursor.x} y={cursor.y} />
 
           <div className="store-page-grid">
-            {visibleProducts.map((item) => (
+            {products.map((item) => (
               <article key={item.id} className="store-product-card">
                 <a className="store-product-link" href={item.href} aria-label={`${item.title} ${item.type}`}>
                   <div className="store-product-image-wrap">
@@ -122,7 +118,7 @@ export function StorePage() {
                   </div>
                   <div className="store-product-copy">
                     <h2>{item.title}</h2>
-                    <p>{item.type}</p>
+                    <p>{item.typeLabel}</p>
                   </div>
                 </a>
               </article>
@@ -130,9 +126,11 @@ export function StorePage() {
           </div>
         </div>
 
+        {source === "fallback" ? <p className="api-feedback">Store API is unavailable. Showing cached products.</p> : null}
+        {!loading && !products.length ? <p className="api-feedback">No products found for this category.</p> : null}
         {hasMore ? (
           <div className="section-footer store-page-footer">
-            <button className="action-button" type="button" onClick={() => setVisibleCount((count) => count + LOAD_MORE_STEP)}>
+            <button className="action-button" type="button" onClick={() => setPage((currentPage) => currentPage + 1)}>
               Load More
             </button>
           </div>

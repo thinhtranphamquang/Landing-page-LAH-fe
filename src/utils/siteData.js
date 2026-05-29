@@ -2,6 +2,7 @@ export const navItems = [
   { id: "news", label: "NEWS" },
   { id: "music", label: "MUSIC" },
   { id: "video", label: "VIDEO" },
+  { id: "tour", label: "TOUR" },
   { id: "newsletter", label: "NEWSLETTER" },
   { id: "store", label: "STORE" },
 ];
