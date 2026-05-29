@@ -1,8 +1,8 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { CookieBanner, CustomCursor } from "../components/elements";
 import { Footer, StoreNavbar } from "../components/layout";
 import { useEdgeCursor } from "../hooks";
-import { storeCategories, storeProducts } from "../utils";
+import { getCategories, getProducts } from "../services/storeService";
 
 const INITIAL_VISIBLE_COUNT = 6;
 const LOAD_MORE_STEP = 4;
@@ -21,16 +21,50 @@ function getInitialCategory() {
 }
 
 export function StorePage() {
+  const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [activeCategory, setActiveCategory] = useState(getInitialCategory);
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_COUNT);
   const { shellRef, cursor, handlePointerMove, resetCursor } = useEdgeCursor();
+  const [loading, setLoading] = useState(true);
 
-  const filteredProducts = useMemo(() => {
-    return storeProducts.filter((item) => item.category === activeCategory);
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const data = await getCategories();
+        setCategories(data);
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    fetchCategories();
+  }, []);
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        setLoading(true);
+
+        const data = await getProducts(activeCategory);
+
+        setProducts(data);
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProducts();
   }, [activeCategory]);
 
-  const visibleProducts = filteredProducts.slice(0, visibleCount);
-  const hasMore = visibleCount < filteredProducts.length;
+  // const filteredProducts = useMemo(() => {
+  //   return products.filter((item) => item.category === activeCategory);
+  // }, [activeCategory]);
+
+  const visibleProducts = products.slice(0, visibleCount);
+  const hasMore = visibleCount < products.length;
 
   const handleCategoryChange = (categoryId) => {
     setActiveCategory(categoryId);
@@ -52,7 +86,7 @@ export function StorePage() {
         </header>
 
         <div className="store-filter-nav" role="tablist" aria-label="Store categories">
-          {storeCategories.map((category) => (
+          {categories.map((category) => (
             <button
               key={category.id}
               className={`store-filter-pill${activeCategory === category.id ? " is-active" : ""}`}
