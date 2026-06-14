@@ -539,7 +539,6 @@ textarea {
 .news-carousel-label {
   min-width: clamp(9.5rem, 12vw, 13.5rem);
   padding: 0.85rem 2.2rem;
-  border: 1px solid rgba(201, 87, 65, 0.92);
   font-family: "Epilogue", sans-serif;
   font-size: clamp(1.8rem, 3vw, 2.7rem);
   font-weight: 400;
@@ -554,7 +553,6 @@ textarea {
   min-height: clamp(27rem, 54vh, 42rem);
   display: grid;
   align-items: center;
-  border: 1px solid rgba(201, 87, 65, 0.92);
 }
 
 .news-hero-slide {
