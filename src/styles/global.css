@@ -555,6 +555,22 @@ textarea {
   align-items: center;
 }
 
+.news-carousel-transition {
+  animation: news-carousel-fade 320ms ease both;
+}
+
+@keyframes news-carousel-fade {
+  from {
+    opacity: 0;
+    transform: translateY(0.8rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .news-hero-slide {
   min-height: clamp(24rem, 48vh, 37rem);
   display: grid;
@@ -780,6 +796,12 @@ textarea {
 
 .news-carousel-dot.is-active {
   background: var(--text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .news-carousel-transition {
+    animation: none;
+  }
 }
 
 #store.content-section {

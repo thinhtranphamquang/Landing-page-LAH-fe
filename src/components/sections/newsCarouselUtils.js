@@ -20,6 +20,18 @@ export function getPreviousNewsSlideIndex(currentIndex, slideCount) {
   return currentIndex === 0 ? slideCount - 1 : currentIndex - 1;
 }
 
+export function getNewsSlideActionKinds(slide) {
+  if (slide.type === "MUSIC") {
+    return [
+      slide.streamUrl ? "stream" : null,
+      slide.shopUrl ? "shop" : null,
+      slide.viewMoreUrl ? "viewMore" : null,
+    ].filter(Boolean);
+  }
+
+  return slide.viewMoreUrl ? ["viewMore"] : [];
+}
+
 export function getYouTubeEmbedUrl(url) {
   if (!url) {
     return "";

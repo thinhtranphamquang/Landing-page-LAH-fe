@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { newsCarouselSlides } from "../../utils";
 import {
+  getNewsSlideActionKinds,
   getNextNewsSlideIndex,
   getPreviousNewsSlideIndex,
   getVisibleNewsSlides,
@@ -15,21 +16,27 @@ function getLinkProps(url) {
   return isExternalUrl(url) ? { target: "_blank", rel: "noreferrer" } : {};
 }
 
-function SlideActions({ slide, onPlay }) {
+function SlideActions({ slide }) {
+  const actionKinds = getNewsSlideActionKinds(slide);
+
+  if (actionKinds.length === 0) {
+    return null;
+  }
+
   if (slide.type === "MUSIC") {
     return (
       <div className="news-hero-actions">
-        {slide.streamUrl ? (
+        {actionKinds.includes("stream") ? (
           <a className="news-hero-pill" href={slide.streamUrl} {...getLinkProps(slide.streamUrl)}>
             Stream <span aria-hidden="true">&#8599;</span>
           </a>
         ) : null}
-        {slide.shopUrl ? (
+        {actionKinds.includes("shop") ? (
           <a className="news-hero-pill" href={slide.shopUrl} {...getLinkProps(slide.shopUrl)}>
             Shop <span aria-hidden="true">&#8599;</span>
           </a>
         ) : null}
-        {slide.viewMoreUrl ? (
+        {actionKinds.includes("viewMore") ? (
           <a className="news-hero-pill news-hero-pill-dark" href={slide.viewMoreUrl} {...getLinkProps(slide.viewMoreUrl)}>
             View More <span aria-hidden="true">&rarr;</span>
           </a>
@@ -38,22 +45,7 @@ function SlideActions({ slide, onPlay }) {
     );
   }
 
-  if (slide.type === "VIDEO") {
-    return (
-      <div className="news-hero-actions">
-        <button className="news-hero-pill news-hero-pill-dark" type="button" onClick={onPlay}>
-          Play <span aria-hidden="true">&#9658;</span>
-        </button>
-        {slide.viewMoreUrl ? (
-          <a className="news-hero-pill" href={slide.viewMoreUrl} {...getLinkProps(slide.viewMoreUrl)}>
-            View More <span aria-hidden="true">&rarr;</span>
-          </a>
-        ) : null}
-      </div>
-    );
-  }
-
-  return slide.viewMoreUrl ? (
+  return actionKinds.includes("viewMore") ? (
     <div className="news-hero-actions">
       <a className="news-hero-pill news-hero-pill-dark" href={slide.viewMoreUrl} {...getLinkProps(slide.viewMoreUrl)}>
         View More <span aria-hidden="true">&rarr;</span>
@@ -103,7 +95,7 @@ function VideoSlide({ slide, onPlay }) {
         </span>
         <span className="news-hero-video-title">{slide.title}</span>
       </button>
-      <SlideActions slide={slide} onPlay={onPlay} />
+      <SlideActions slide={slide} />
     </article>
   );
 }
@@ -167,9 +159,11 @@ export function News() {
           </button>
         ) : null}
 
-        {activeSlide.type === "MUSIC" ? <MusicSlide slide={activeSlide} /> : null}
-        {activeSlide.type === "NEWS" ? <TextNewsSlide slide={activeSlide} /> : null}
-        {activeSlide.type === "VIDEO" ? <VideoSlide slide={activeSlide} onPlay={() => setActiveVideo(activeSlide)} /> : null}
+        <div key={activeSlide.id} className="news-carousel-transition">
+          {activeSlide.type === "MUSIC" ? <MusicSlide slide={activeSlide} /> : null}
+          {activeSlide.type === "NEWS" ? <TextNewsSlide slide={activeSlide} /> : null}
+          {activeSlide.type === "VIDEO" ? <VideoSlide slide={activeSlide} onPlay={() => setActiveVideo(activeSlide)} /> : null}
+        </div>
 
         {slides.length > 1 ? (
           <button

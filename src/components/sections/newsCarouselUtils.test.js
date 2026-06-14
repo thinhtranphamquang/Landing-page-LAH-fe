@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  getNewsSlideActionKinds,
   getNextNewsSlideIndex,
   getPreviousNewsSlideIndex,
   getVisibleNewsSlides,
@@ -48,5 +49,28 @@ test("builds YouTube embed URLs from watch and short links", () => {
   assert.equal(
     getYouTubeEmbedUrl("https://youtu.be/SCTmhN9FW-M?si=abc"),
     "https://www.youtube.com/embed/SCTmhN9FW-M?autoplay=1&rel=0&modestbranding=1",
+  );
+});
+
+test("uses only view more as the external action for video slides", () => {
+  assert.deepEqual(
+    getNewsSlideActionKinds({
+      type: "VIDEO",
+      videoUrl: "https://www.youtube.com/watch?v=SCTmhN9FW-M",
+      viewMoreUrl: "https://www.youtube.com/watch?v=SCTmhN9FW-M",
+    }),
+    ["viewMore"],
+  );
+});
+
+test("uses type-specific actions for music slides", () => {
+  assert.deepEqual(
+    getNewsSlideActionKinds({
+      type: "MUSIC",
+      streamUrl: "https://www.youtube.com/watch?v=grxFds2cCyo",
+      shopUrl: "/store",
+      viewMoreUrl: "#music",
+    }),
+    ["stream", "shop", "viewMore"],
   );
 });
