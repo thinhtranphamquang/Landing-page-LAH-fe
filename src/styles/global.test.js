@@ -77,3 +77,18 @@ test("news carousel article links use Fuji Kaze style hover without clamping con
     /\.news-hero-news-link:hover,\s*\.news-hero-news-link:focus-visible\s*\{[^}]*background-color:\s*rgba\(118,\s*118,\s*118,\s*0\.8\)/s,
   );
 });
+
+test("landing section snap CSS is scoped to the landing page class", () => {
+  const htmlSnapRule = getRule("html.landing-section-snap");
+
+  assert.match(htmlSnapRule, /scroll-snap-type:\s*y proximity/);
+  assert.match(css, /\.landing-section-snap\s+\.site-main\s*>\s*section\s*\{[^}]*scroll-snap-align:\s*start/s);
+  assert.match(css, /\.landing-section-snap\s+\.site-main\s*>\s*section\s*\{[^}]*scroll-snap-stop:\s*always/s);
+});
+
+test("section snapping respects reduced motion", () => {
+  assert.match(
+    css,
+    /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[^}]*html\.landing-section-snap\s*\{[^}]*scroll-snap-type:\s*none/s,
+  );
+});

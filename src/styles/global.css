@@ -23,6 +23,16 @@ html {
   scroll-behavior: smooth;
 }
 
+html.landing-section-snap {
+  scroll-snap-type: y proximity;
+  scroll-padding-top: 0;
+}
+
+.landing-section-snap .site-main > section {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
 body {
   margin: 0;
   font-family: "Raleway", sans-serif;
@@ -38,6 +48,18 @@ body::before {
   background-size: 100% 48px;
   pointer-events: none;
   opacity: 0.18;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.landing-section-snap {
+    scroll-behavior: auto;
+    scroll-snap-type: none;
+  }
+
+  .landing-section-snap .site-main > section {
+    scroll-snap-align: none;
+    scroll-snap-stop: normal;
+  }
 }
 
 a,
