@@ -268,6 +268,7 @@ textarea {
   position: relative;
   left: calc(-1 * (var(--sidebar-width) + 4rem));
   width: 100vw;
+  height: var(--home-section-height);
   min-height: var(--home-section-height);
   display: grid;
   place-items: center;
@@ -307,6 +308,7 @@ textarea {
 
 .content-section,
 .placeholder-section {
+  height: var(--home-section-height);
   min-height: var(--home-section-height);
   display: grid;
   align-content: start;
@@ -340,6 +342,7 @@ textarea {
   position: relative;
   left: calc(-1 * (var(--sidebar-width) + 4rem));
   width: 100vw;
+  height: var(--home-section-height);
   --music-card-width: clamp(360px, 31vw, 420px);
   --music-track-gap: 2rem;
   --music-loop-gap-offset: 1rem;
@@ -351,6 +354,7 @@ textarea {
   position: relative;
   left: calc(-1 * (var(--sidebar-width) + 4rem));
   width: 100vw;
+  height: var(--home-section-height);
   min-height: var(--home-section-height);
   padding: 0;
   overflow: hidden;
@@ -515,9 +519,11 @@ textarea {
   position: relative;
   left: calc(-1 * (var(--sidebar-width) + 4rem));
   width: 100vw;
+  height: var(--home-section-height);
   min-height: var(--home-section-height);
   display: grid;
-  align-content: center;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  align-content: stretch;
   justify-items: center;
   gap: 2.2rem;
   padding: 4rem calc(var(--page-gap) + 4rem) 3.4rem calc(var(--sidebar-width) + 4rem + var(--page-gap));
@@ -550,12 +556,15 @@ textarea {
 .news-carousel-frame {
   position: relative;
   width: min(76vw, 86rem);
-  min-height: clamp(27rem, 54vh, 42rem);
+  height: clamp(24rem, 52svh, 34rem);
   display: grid;
   align-items: center;
+  align-self: center;
 }
 
 .news-carousel-transition {
+  height: 100%;
+  min-height: 0;
   animation: news-carousel-fade 320ms ease both;
 }
 
@@ -572,9 +581,11 @@ textarea {
 }
 
 .news-hero-slide {
-  min-height: clamp(24rem, 48vh, 37rem);
+  height: 100%;
+  min-height: 0;
   display: grid;
   align-items: center;
+  overflow: hidden;
   padding: clamp(2rem, 4vw, 4.8rem);
 }
 
@@ -584,6 +595,7 @@ textarea {
 }
 
 .news-hero-copy {
+  min-height: 0;
   display: grid;
   justify-items: start;
   gap: 1rem;
@@ -605,11 +617,16 @@ textarea {
 .news-hero-slide h3 {
   margin: 0;
   font-family: "Epilogue", sans-serif;
-  font-size: clamp(2.8rem, 8vw, 8.5rem);
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: clamp(2.8rem, 7vw, 6.8rem);
   font-weight: 800;
   line-height: 0.92;
   letter-spacing: 0;
   text-transform: none;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
 }
 
 .news-hero-subtitle {
@@ -700,6 +717,7 @@ textarea {
 .news-hero-news-copy h3 {
   font-size: clamp(2rem, 4.5vw, 4.2rem);
   line-height: 1.08;
+  -webkit-line-clamp: 3;
 }
 
 .news-hero-slide-video {
@@ -808,6 +826,7 @@ textarea {
   position: relative;
   left: calc(-1 * (var(--sidebar-width) + 4rem));
   width: 100vw;
+  height: var(--home-section-height);
   min-height: var(--home-section-height);
   padding: 0 var(--page-gap) 0 calc(var(--sidebar-width) + 4rem + var(--page-gap));
 }
@@ -816,6 +835,7 @@ textarea {
   position: relative;
   display: grid;
   place-items: center;
+  height: var(--home-section-height);
   min-height: var(--home-section-height);
   overflow: hidden;
   isolation: isolate;
@@ -2544,6 +2564,7 @@ textarea {
   .featured-video-section {
     left: 0;
     width: auto;
+    height: var(--home-section-height);
     min-height: var(--home-section-height);
   }
 
@@ -2578,6 +2599,7 @@ textarea {
   .news-carousel-section {
     left: 0;
     width: auto;
+    height: var(--home-section-height);
     min-height: var(--home-section-height);
     gap: 1.4rem;
     padding: 4rem 0;
@@ -2595,11 +2617,12 @@ textarea {
 
   .news-carousel-frame {
     width: 100%;
-    min-height: auto;
+    height: min(34rem, calc(var(--home-section-height) - 12rem));
   }
 
   .news-hero-slide {
-    min-height: 28rem;
+    height: 100%;
+    min-height: 0;
     padding: 2rem 1.2rem;
   }
 
@@ -2645,6 +2668,7 @@ textarea {
   #store.content-section {
     left: 0;
     width: auto;
+    height: var(--home-section-height);
     min-height: var(--home-section-height);
     padding: 0;
   }
@@ -2652,6 +2676,7 @@ textarea {
   .intro-section {
     left: 0;
     width: auto;
+    height: var(--home-section-height);
     min-height: var(--home-section-height);
     margin-bottom: 0;
   }
