@@ -77,7 +77,15 @@ function TextNewsSlide({ slide }) {
   return (
     <article className="news-hero-slide news-hero-slide-news">
       <div className="news-hero-news-copy">
-        <h3>{slide.title}</h3>
+        {slide.viewMoreUrl ? (
+          <a className="news-hero-news-link" href={slide.viewMoreUrl} {...getLinkProps(slide.viewMoreUrl)}>
+            <span>{slide.title}</span>
+          </a>
+        ) : (
+          <p className="news-hero-news-link news-hero-news-link-static">
+            <span>{slide.title}</span>
+          </p>
+        )}
         {slide.date ? <p className="news-hero-date">{slide.date}</p> : null}
         <SlideActions slide={slide} />
       </div>
