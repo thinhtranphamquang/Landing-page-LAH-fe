@@ -74,6 +74,58 @@ export const newsItems = [
   },
 ];
 
+export const newsCarouselSlides = [
+  {
+    id: "music-giot-nuoc-mat-cuoi",
+    type: "MUSIC",
+    eyebrow: "Official Release",
+    title: "Giọt nước mắt cuối",
+    subtitle: "Lee Anh Huy official release",
+    date: "2025.08.09",
+    imageUrl: "https://i.ytimg.com/vi/grxFds2cCyo/hqdefault.jpg",
+    streamUrl: "https://www.youtube.com/watch?v=grxFds2cCyo",
+    shopUrl: "/store",
+    viewMoreUrl: "#music",
+  },
+  {
+    id: "news-thegioidienanh-mv",
+    type: "NEWS",
+    title: "Lee Anh Huy - Chàng ca sĩ đa năng, sở hữu nhiều giải thưởng ra mắt MV 'Giọt nước mắt cuối'",
+    date: "2025.08.09",
+    viewMoreUrl:
+      "https://thegioidienanh.vn/lee-anh-huy-chang-ca-si-da-nang-so-huu-nhieu-giai-thuong-ra-mat-mv-giot-nuoc-mat-cuoi-84004.html",
+  },
+  {
+    id: "video-mr-giot",
+    type: "VIDEO",
+    title: "Mr Giọt",
+    date: "2025.08.09",
+    imageUrl: "https://i.ytimg.com/vi/SCTmhN9FW-M/hqdefault.jpg",
+    videoUrl: "https://www.youtube.com/watch?v=SCTmhN9FW-M",
+    viewMoreUrl: "https://www.youtube.com/watch?v=SCTmhN9FW-M",
+  },
+  {
+    id: "news-zhongsin-gala",
+    type: "NEWS",
+    title: "Thí sinh Việt Nam lần đầu tiên biểu diễn tại Gala Âm nhạc quốc tế ZhongSin",
+    date: "2025.02.13",
+    viewMoreUrl:
+      "https://thanhnien.vn/le-anh-huy-lan-dau-tien-bieu-dien-tai-gala-am-nhac-quoc-te-zhongsin-185250213175728454.htm",
+  },
+  {
+    id: "music-nhat-bai-thien-dia-cover",
+    type: "MUSIC",
+    eyebrow: "YouTube Release",
+    title: "Nhất Bái Thiên Địa",
+    subtitle: "The Flob - Lee Anh Huy Cover",
+    date: "2025.01.20",
+    imageUrl: "https://i.ytimg.com/vi/upC0R-u8XhQ/hqdefault.jpg",
+    streamUrl: "https://www.youtube.com/watch?v=upC0R-u8XhQ",
+    shopUrl: "/store",
+    viewMoreUrl: "#music",
+  },
+];
+
 export const videoItems = [
   {
     title: "Mr Giọt",
