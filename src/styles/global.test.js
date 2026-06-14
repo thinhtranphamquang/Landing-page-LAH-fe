@@ -46,6 +46,22 @@ test("landing page imports the Fuji Kaze reference font", () => {
   assert.match(html, /family=Raleway:wght@100;300;400;500;700;900/);
 });
 
+test("landing page uses Raleway as the base font", () => {
+  const bodyRule = getRule("body");
+
+  assert.match(bodyRule, /font-family:\s*"Raleway",\s*sans-serif/);
+});
+
+test("news carousel music headlines preserve Vietnamese diacritics", () => {
+  const headlineRule = getRule(".news-hero-slide h3");
+
+  assert.match(headlineRule, /font-family:\s*"Raleway",\s*sans-serif/);
+  assert.match(headlineRule, /line-height:\s*1\.14/);
+  assert.doesNotMatch(headlineRule, /display:\s*-webkit-box/);
+  assert.doesNotMatch(headlineRule, /overflow:\s*hidden/);
+  assert.doesNotMatch(headlineRule, /-webkit-line-clamp/);
+});
+
 test("news carousel article links use Fuji Kaze style hover without clamping content", () => {
   const linkRule = getRule(".news-hero-news-link");
 
