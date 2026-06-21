@@ -1,0 +1,246 @@
+# LAH Design System
+
+Last updated: 2026-06-21
+
+Tài liệu này tổng hợp các quy tắc UI/UX đã chốt cho hệ sinh thái LAH. Mục tiêu là giúp Public FE, Admin FE và Backend cùng nhìn về một ngôn ngữ sản phẩm thống nhất khi tiếp tục tách repo và mở rộng tính năng.
+
+## 1. Định Hướng Tổng Thể
+
+LAH lấy cảm hứng trực tiếp từ tinh thần thiết kế của `fujiikaze.com`: tối giản, nhiều khoảng trống, chữ lớn rõ ràng, hình ảnh/video đóng vai trò trung tâm, điều hướng ít nhưng dứt khoát.
+
+Đây là hướng "inspired by", không copy nguyên mẫu từng chi tiết. Những điểm LAH chọn giữ:
+
+- Full-height section, mỗi section là một màn hình trải nghiệm riêng.
+- Sidebar navigation bên trái và social rail bên phải trên desktop.
+- Nền chia mảng lớn bằng màu sáng, off-white và lime.
+- Typography lớn, rõ, ít decoration.
+- Hình ảnh/video là nhân vật chính của bố cục.
+- Motion nhẹ, dùng để định hướng chứ không gây phân tâm.
+
+## 2. Màu Sắc
+
+### Core Palette
+
+| Token | Giá trị | Mục đích |
+| --- | --- | --- |
+| `--color-lime` | `#E4FF9C` | Nền nhận diện chính, lấy cảm hứng từ Fujii Kaze |
+| `--color-ink` | `#202020` | Chữ chính, nút dark, icon |
+| `--color-ink-soft` | `#2D2D2D` | Chữ body/heading phụ |
+| `--color-panel` | `#F2F2F2` | Nền sáng của landing |
+| `--color-muted` | `#767676` | Chữ phụ, hover overlay, state inactive |
+| `--color-white` | `#FFFFFF` | Chữ trên nền tối/overlay |
+
+### Nguyên Tắc Dùng Màu
+
+- Public landing ưu tiên nền off-white + lime, không thêm palette quá nhiều màu.
+- Lime nên là mảng nền lớn hoặc điểm nhấn, không biến mọi component thành cùng một màu.
+- Nút chính dùng nền tối và chữ trắng.
+- Nút phụ dùng border tối, nền trong suốt.
+- Không đưa các đường viền/khung đỏ từ screenshot vào UI. Đó chỉ là annotation để giải thích.
+
+## 3. Typography
+
+### Font Chính
+
+LAH chọn `Raleway` cho toàn bộ Public FE trong giai đoạn hiện tại.
+
+Lý do:
+
+- Fujii Kaze live site có import Raleway từ Google Fonts.
+- Raleway hỗ trợ tiếng Việt tốt hơn cho landing LAH hiện tại.
+- Phù hợp với tinh thần tối giản, hiện đại, nhiều whitespace.
+- Dễ đồng bộ hơn giữa Public FE, Admin FE và các tài liệu UI sau này.
+
+### Quy Tắc Font
+
+- `body`: Raleway, sans-serif.
+- Heading lớn: Raleway, weight 700-900 tùy ngữ cảnh.
+- Navigation: uppercase, letter spacing rộng vừa phải.
+- Không dùng line-height quá chặt với tiếng Việt. Heading lớn nên giữ tối thiểu khoảng `1.1` để tránh mất dấu.
+- Không cắt heading tiếng Việt bằng `overflow: hidden` nếu chưa có fallback rõ ràng.
+
+## 4. Layout Landing Page
+
+### Section System
+
+- Mỗi section landing có chiều cao đồng bộ theo biến `--home-section-height`.
+- Desktop ưu tiên trải nghiệm một section trên một viewport.
+- Scroll desktop dùng behavior section snapping: khi scroll từ section này sang section kế tiếp, trang neo vào section gần nhất và tránh trượt lố.
+- Mobile giữ scroll tự nhiên để tránh cảm giác bị khóa màn hình.
+
+### Global Navigation
+
+Public nav hiện tại giữ gọn:
+
+- NEWS
+- MUSIC
+- VIDEO
+- NEWSLETTER
+- STORE
+
+Không thêm lại TOUR/GALLERY/PROFILE vào Public FE nếu task không yêu cầu. Các module này vẫn có thể tồn tại trong Admin/Backend data model để phục vụ mở rộng sau.
+
+### Desktop Rails
+
+- Logo/brand và navigation nằm bên trái.
+- Social icons nằm bên phải.
+- Rails phải overlay lên nội dung nhưng không che nội dung chính.
+- Màu chữ/icon có thể đổi theo theme của section, nhưng cần giữ contrast đọc được.
+
+## 5. News Section
+
+Section vẫn đặt tên là `NEWS`, nhưng bên trong là carousel tin tức tổng hợp. Mỗi slide chỉ đại diện một loại nội dung.
+
+### Loại Slide
+
+`MUSIC`
+
+- Dùng để công bố album, EP, single, release mới.
+- Layout ưu tiên headline lớn + ảnh bìa/release image.
+- Actions:
+  - `Stream`
+  - `Shop`
+  - `View More`
+
+`NEWS`
+
+- Dùng để công bố bài báo, thông báo, tin tức text.
+- Title nên là thẻ link/action có hover overlay giống tinh thần Fujii Kaze.
+- Actions:
+  - `View More`
+
+`VIDEO`
+
+- Dùng để công bố MV/video mới.
+- Thumbnail/video card có nút play nằm bên trong media.
+- Actions bên dưới chỉ cần:
+  - `View More`
+- Khi bấm play, mở modal video.
+
+### Carousel Behavior
+
+- Nút mũi tên trái/phải chuyển sang slide trước/sau.
+- Dot pagination tối đa 10 dot.
+- Nếu admin chưa upload đủ 10 tin, chỉ hiện đúng số tin đang có.
+- Khi chuyển slide có fade animation nhẹ.
+- Container nội dung phải có kích thước ổn định giữa các loại slide để pagination và section không bị đẩy xuống.
+- Headline tiếng Việt phải hiện đủ dấu, không bị cắt trên/dấu dòng.
+
+## 6. Motion & Interaction
+
+Motion của LAH nên ít nhưng có chủ đích:
+
+- Slide transition: fade nhẹ, có thể kèm dịch chuyển rất nhỏ nếu cần.
+- Section scroll: desktop snap từng section, có lock ngắn để tránh scroll lố qua nhiều section.
+- Hover link NEWS: đổi nền/chữ theo kiểu editorial, không cần shadow nặng.
+- Video modal: overlay tối, close rõ ràng, không làm người dùng lạc khỏi context.
+- Tôn trọng `prefers-reduced-motion`; nếu user giảm motion thì tắt hoặc rút gọn animation.
+
+## 7. Buttons & Controls
+
+### Button Styles
+
+Primary button:
+
+- Nền `#202020`.
+- Chữ trắng.
+- Border radius pill.
+- Dùng cho action chính như `View More`.
+
+Secondary button:
+
+- Nền trong suốt.
+- Border tối.
+- Chữ tối.
+- Dùng cho `Stream`, `Shop`, filter/action phụ.
+
+### Controls
+
+- Mũi tên carousel nên đơn giản, icon/text symbol rõ, không bọc trong card nặng.
+- Dot pagination nhỏ, contrast rõ, không chiếm quá nhiều chiều cao.
+- Play button nằm trong video thumbnail, để người dùng hiểu ngay đây là media có thể xem.
+
+## 8. Media
+
+- Hình ảnh/video phải là asset thật liên quan đến nghệ sĩ, release, MV, store item.
+- Tránh hình stock mơ hồ hoặc purely decorative nếu section cần người dùng nhận diện nội dung.
+- Ảnh release/music nên có kích thước ổn định để layout không nhảy.
+- Video thumbnail cần có overlay vừa đủ để title/play đọc được.
+- Placeholder chỉ dùng tạm thời trong development; khi có CMS/backend cần thay bằng media thật.
+
+## 9. Responsive Rules
+
+Desktop:
+
+- Ưu tiên layout full viewport và section snapping.
+- Nội dung chính không được bị social rail/sidebar che.
+- Typography có thể lớn nhưng phải có max-width và line-height an toàn cho tiếng Việt.
+
+Tablet/mobile:
+
+- Tắt section snap JS.
+- Layout có thể stack theo cột.
+- Touch target tối thiểu khoảng 44-48px cho nút quan trọng.
+- Pagination và carousel controls phải nằm trong viewport, không yêu cầu horizontal scroll.
+
+## 10. Admin FE Alignment
+
+Admin FE không cần copy giao diện nghệ sĩ của Public FE. Admin nên ưu tiên thực dụng:
+
+- Layout dashboard rõ, scan nhanh, thao tác lặp lại dễ dùng.
+- Có thể dùng cùng font `Raleway` để đồng bộ brand, nhưng kích thước/spacing nên thực dụng hơn.
+- Màu lime chỉ nên dùng làm brand accent, không nên làm nền lớn trong admin.
+- CRUD cho NEWS/MUSIC/VIDEO phải tạo đủ trường để Public FE render carousel đúng quy tắc trên.
+
+## 11. Backend Data Contract
+
+Backend cần giữ dữ liệu đủ rõ để frontend render theo design system:
+
+### News Carousel Item
+
+Mỗi item nên có trường phân loại:
+
+```js
+{
+  id: String,
+  type: "MUSIC" | "NEWS" | "VIDEO",
+  title: String,
+  date: "YYYY.MM.DD",
+  description: String,
+  image: String,
+  videoUrl: String,
+  links: {
+    stream: String,
+    shop: String,
+    detail: String
+  },
+  isPublished: Boolean,
+  publishedAt: String
+}
+```
+
+Quy tắc:
+
+- `MUSIC` cần `image`, `links.stream`, `links.shop`, `links.detail`.
+- `NEWS` cần `links.detail`; `image` không bắt buộc.
+- `VIDEO` cần `image`, `videoUrl`, `links.detail`.
+- Public FE chỉ render tối đa 10 item mới/ưu tiên nhất trong dot pagination.
+
+## 12. Accessibility & Quality Bar
+
+- Contrast chữ/icon phải đủ đọc trên nền lime, off-white, media overlay.
+- Link và button có focus state nhìn thấy.
+- Video modal có nút close rõ, đóng được bằng Escape nếu có thể.
+- Nội dung tiếng Việt không bị mất dấu, không bị đè lên nhau.
+- Section height đồng bộ, pagination không bị đẩy bởi nội dung dài.
+- Không thêm dependency UI lớn nếu CSS thủ công xử lý đủ tốt.
+
+## 13. Khi Mở Rộng Sau Này
+
+Nếu cần refactor lớn, ưu tiên theo thứ tự:
+
+1. Chuẩn hóa tokens CSS trong Public FE.
+2. Tách data carousel về service layer/API contract.
+3. Đồng bộ Admin form với schema Backend.
+4. Thêm CMS/upload media thật.
+5. Nếu cần, tạo design tokens riêng dùng chung giữa Public FE và Admin FE.
