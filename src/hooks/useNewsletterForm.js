@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { subscribeNewsletter } from "../services/newsletterService";
 
 const initialFields = {
   firstName: "",
@@ -13,6 +14,8 @@ export function useNewsletterForm() {
     submitted: false,
     message: "",
     verificationDeadline: null,
+    error: false,
+    submitting: false,
   });
 
   const handleChange = (event) => {
@@ -20,13 +23,18 @@ export function useNewsletterForm() {
     setFields((current) => ({ ...current, [name]: value }));
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
+
+    setStatus((current) => ({ ...current, submitting: true, error: false }));
+    const result = await subscribeNewsletter(fields);
 
     setStatus({
       submitted: true,
-      message: "Please check your inbox to verify your email address.",
-      verificationDeadline: Date.now() + 24 * 60 * 60 * 1000,
+      message: result.message,
+      verificationDeadline: result.verificationDeadline,
+      error: !result.ok,
+      submitting: false,
     });
   };
 

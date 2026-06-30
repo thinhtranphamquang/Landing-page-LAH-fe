@@ -38,11 +38,13 @@ export function useMusicInteraction(items) {
   };
 
   const goToPrevious = () => {
+    if (!items.length) return;
     setIsPaused(false);
     setOffsetIndex((current) => (current - 1 + items.length) % items.length);
   };
 
   const goToNext = () => {
+    if (!items.length) return;
     setIsPaused(false);
     setOffsetIndex((current) => (current + 1) % items.length);
   };

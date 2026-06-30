@@ -1,8 +1,8 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { CookieBanner } from "../components/elements";
 import { Footer, StoreNavbar } from "../components/layout";
 import { useCart } from "../context";
-import { findStoreProduct } from "../utils";
+import { getProductById } from "../services/storeService";
 
 function getProductIdFromPath() {
   if (typeof window === "undefined") {
@@ -19,9 +19,41 @@ function formatPrice(price) {
 
 export function ProductPage() {
   const productId = getProductIdFromPath();
-  const product = useMemo(() => findStoreProduct(productId), [productId]);
+  const [product, setProduct] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [source, setSource] = useState("api");
   const [quantity, setQuantity] = useState(1);
   const { addItem, openCart } = useCart();
+
+  useEffect(() => {
+    let isMounted = true;
+
+    getProductById(productId).then((result) => {
+      if (!isMounted) return;
+      setProduct(result.product);
+      setSource(result.source);
+      setLoading(false);
+    });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [productId]);
+
+  if (loading) {
+    return (
+      <div className="page-shell theme-store">
+        <StoreNavbar />
+        <main className="site-main store-page-main product-page-main">
+          <section className="product-not-found">
+            <p className="section-index">Store Product</p>
+            <h1>Loading product</h1>
+          </section>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   if (!product) {
     return (
@@ -60,7 +92,7 @@ export function ProductPage() {
           <section className="product-details">
             <header className="product-header">
               <h1>
-                {product.title} {product.type}
+                {product.title} {product.typeLabel}
               </h1>
               <p className="product-price">{formatPrice(product.price)}</p>
               <span className={`product-status${product.status === "PRE-ORDER" ? " is-preorder" : ""}`}>
@@ -104,6 +136,7 @@ export function ProductPage() {
           </section>
         </div>
       </main>
+      {source === "fallback" ? <p className="api-feedback product-feedback">Product API is unavailable. Showing cached product data.</p> : null}
       <Footer />
       <CookieBanner />
     </div>
