@@ -1418,6 +1418,60 @@ textarea {
   color: var(--accent);
 }
 
+.form-status.is-error,
+.checkout-status.is-error {
+  color: #b23535;
+}
+
+.api-feedback,
+.checkout-status {
+  width: min(100%, 56rem);
+  margin: 1.25rem 0 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.video-feedback {
+  position: relative;
+  z-index: 2;
+  margin-left: clamp(1rem, 4vw, 3rem);
+  color: #ffffff;
+}
+
+.tour-list {
+  display: grid;
+  gap: 1rem;
+  width: min(100%, 58rem);
+  margin-top: 2rem;
+}
+
+.tour-item {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr) auto;
+  gap: 1.5rem;
+  align-items: center;
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.tour-item time,
+.tour-item p {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.tour-item h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.tour-item p {
+  margin: 0;
+}
+
 .action-button,
 .view-more,
 .inline-link,

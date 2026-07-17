@@ -49,10 +49,14 @@ export function Newsletter() {
           </label>
 
           <button className="action-button" type="submit">
-            Sign Up
+            {status.submitting ? "Submitting..." : "Sign Up"}
           </button>
 
-          {status.submitted ? <p className="form-status">{status.message}</p> : null}
+          {status.submitted ? (
+            <p className={`form-status${status.error ? " is-error" : ""}`}>
+              {status.message}
+            </p>
+          ) : null}
         </form>
       </div>
     </section>

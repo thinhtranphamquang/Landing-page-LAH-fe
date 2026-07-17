@@ -1,9 +1,29 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useMusicInteraction } from "../../hooks";
-import { musicItems } from "../../utils";
+import { getMusic } from "../../services/contentService";
 import { CustomCursor, SectionHeading, ViewMoreButton } from "../elements";
 
 export function Music() {
+  const [items, setItems] = useState([]);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [source, setSource] = useState("api");
+
+  useEffect(() => {
+    let isMounted = true;
+
+    getMusic({ page, pageSize: 4 }).then((result) => {
+      if (!isMounted) return;
+      setItems((current) => (page === 1 ? result.items : [...current, ...result.items]));
+      setHasMore(result.pagination.hasMore);
+      setSource(result.source);
+    });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [page]);
+
   const {
     isPaused,
     offsetIndex,
@@ -16,7 +36,7 @@ export function Music() {
     goToNext,
     handleShellMouseMove,
     resetCursor,
-  } = useMusicInteraction(musicItems);
+  } = useMusicInteraction(items);
 
   return (
     <section id="music" className="content-section music-section">
@@ -66,13 +86,18 @@ export function Music() {
                     <div className="artwork artwork-photo">
                       <img src={item.imageUrl} alt={item.title} loading="lazy" />
                       <div className="artwork-inner">
-                        {item.year ? <span>{item.year}</span> : <span>Lee Anh Huy</span>}
+                        {item.date ? <span>{item.date}</span> : <span>Lee Anh Huy</span>}
                         <strong>{item.title}</strong>
                       </div>
                     </div>
                     <div className="card-copy">
                       <p className="card-kicker">{item.type}</p>
                       <h3>{item.title}</h3>
+                      {item.shopUrl ? (
+                        <a className="inline-link" href={item.shopUrl}>
+                          Shop
+                        </a>
+                      ) : null}
                     </div>
                   </a>
                 </article>
@@ -81,8 +106,15 @@ export function Music() {
           </div>
         </div>
       </div>
+      {source === "fallback" ? <p className="api-feedback">Music API is unavailable. Showing cached releases.</p> : null}
       <div className="section-footer">
-        <ViewMoreButton href="#video" />
+        {hasMore ? (
+          <button className="action-button" type="button" onClick={() => setPage((currentPage) => currentPage + 1)}>
+            Load More
+          </button>
+        ) : (
+          <ViewMoreButton href="#video" />
+        )}
       </div>
     </section>
   );

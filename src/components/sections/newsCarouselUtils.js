@@ -1,5 +1,35 @@
 export const MAX_NEWS_SLIDES = 10;
 
+function toNewsSlide(item) {
+  return {
+    id: item.id,
+    type: "NEWS",
+    title: item.title,
+    date: item.date,
+    viewMoreUrl: item.url,
+  };
+}
+
+export function mergeApiNewsIntoCarouselSlides(curatedSlides, apiItems) {
+  if (apiItems.length === 0) {
+    return getVisibleNewsSlides(curatedSlides);
+  }
+
+  let apiIndex = 0;
+  const mergedSlides = curatedSlides.map((slide) => {
+    if (slide.type !== "NEWS" || apiIndex >= apiItems.length) {
+      return slide;
+    }
+
+    const apiSlide = toNewsSlide(apiItems[apiIndex]);
+    apiIndex += 1;
+    return apiSlide;
+  });
+  const remainingSlides = apiItems.slice(apiIndex).map(toNewsSlide);
+
+  return getVisibleNewsSlides([...mergedSlides, ...remainingSlides]);
+}
+
 export function getVisibleNewsSlides(slides) {
   return slides.slice(0, MAX_NEWS_SLIDES);
 }

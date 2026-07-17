@@ -6,7 +6,48 @@ import {
   getPreviousNewsSlideIndex,
   getVisibleNewsSlides,
   getYouTubeEmbedUrl,
+  mergeApiNewsIntoCarouselSlides,
 } from "./newsCarouselUtils.js";
+
+test("merges API news into curated carousel slots without removing music or video slides", () => {
+  const curatedSlides = [
+    { id: "music-1", type: "MUSIC" },
+    { id: "cached-news-1", type: "NEWS" },
+    { id: "video-1", type: "VIDEO" },
+    { id: "cached-news-2", type: "NEWS" },
+  ];
+  const apiItems = [
+    { id: "api-news-1", title: "First API story", date: "2026.07.17", url: "/news/first" },
+    { id: "api-news-2", title: "Second API story", date: "2026.07.16", url: "/news/second" },
+    { id: "api-news-3", title: "Third API story", date: "2026.07.15", url: "/news/third" },
+  ];
+
+  assert.deepEqual(mergeApiNewsIntoCarouselSlides(curatedSlides, apiItems), [
+    { id: "music-1", type: "MUSIC" },
+    {
+      id: "api-news-1",
+      type: "NEWS",
+      title: "First API story",
+      date: "2026.07.17",
+      viewMoreUrl: "/news/first",
+    },
+    { id: "video-1", type: "VIDEO" },
+    {
+      id: "api-news-2",
+      type: "NEWS",
+      title: "Second API story",
+      date: "2026.07.16",
+      viewMoreUrl: "/news/second",
+    },
+    {
+      id: "api-news-3",
+      type: "NEWS",
+      title: "Third API story",
+      date: "2026.07.15",
+      viewMoreUrl: "/news/third",
+    },
+  ]);
+});
 
 test("limits visible news slides to 10 curated items", () => {
   const slides = Array.from({ length: 12 }, (_, index) => ({ id: `slide-${index + 1}` }));

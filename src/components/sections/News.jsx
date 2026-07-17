@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { getNews } from "../../services/contentService";
 import { newsCarouselSlides } from "../../utils";
 import {
   getNewsSlideActionKinds,
@@ -6,6 +7,7 @@ import {
   getPreviousNewsSlideIndex,
   getVisibleNewsSlides,
   getYouTubeEmbedUrl,
+  mergeApiNewsIntoCarouselSlides,
 } from "./newsCarouselUtils";
 
 function isExternalUrl(url) {
@@ -109,11 +111,27 @@ function VideoSlide({ slide, onPlay }) {
 }
 
 export function News() {
-  const slides = useMemo(() => getVisibleNewsSlides(newsCarouselSlides), []);
+  const curatedSlides = useMemo(() => getVisibleNewsSlides(newsCarouselSlides), []);
+  const [slides, setSlides] = useState(curatedSlides);
+  const [source, setSource] = useState("api");
   const [activeIndex, setActiveIndex] = useState(0);
   const [activeVideo, setActiveVideo] = useState(null);
   const activeSlide = slides[activeIndex];
   const activeVideoEmbedUrl = activeVideo ? getYouTubeEmbedUrl(activeVideo.videoUrl) : "";
+
+  useEffect(() => {
+    let isMounted = true;
+
+    getNews({ page: 1, pageSize: 10 }).then((result) => {
+      if (!isMounted) return;
+      setSlides(mergeApiNewsIntoCarouselSlides(curatedSlides, result.items));
+      setSource(result.source);
+    });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [curatedSlides]);
 
   const goToPrevious = () => {
     setActiveIndex((index) => getPreviousNewsSlideIndex(index, slides.length));
@@ -172,7 +190,6 @@ export function News() {
           {activeSlide.type === "NEWS" ? <TextNewsSlide slide={activeSlide} /> : null}
           {activeSlide.type === "VIDEO" ? <VideoSlide slide={activeSlide} onPlay={() => setActiveVideo(activeSlide)} /> : null}
         </div>
-
         {slides.length > 1 ? (
           <button
             className="news-carousel-arrow news-carousel-arrow-right"
@@ -184,6 +201,8 @@ export function News() {
           </button>
         ) : null}
       </div>
+
+      {source === "fallback" ? <p className="api-feedback">News API is unavailable. Showing cached editorial data.</p> : null}
 
       {slides.length > 1 ? (
         <div className="news-carousel-dots" aria-label="News slide pagination">

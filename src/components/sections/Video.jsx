@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { videoItems } from "../../utils";
+import { getFeaturedVideo } from "../../services/contentService";
 
 function getYouTubeEmbedUrl(url) {
   const parsedUrl = new URL(url, window.location.origin);
@@ -9,10 +9,25 @@ function getYouTubeEmbedUrl(url) {
 }
 
 export function Video() {
-  const featuredVideo = videoItems[0];
+  const [featuredVideo, setFeaturedVideo] = useState(null);
+  const [source, setSource] = useState("api");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const teaserVideoRef = useRef(null);
-  const embedUrl = getYouTubeEmbedUrl(featuredVideo.url);
+  const embedUrl = featuredVideo ? getYouTubeEmbedUrl(featuredVideo.url) : "";
+
+  useEffect(() => {
+    let isMounted = true;
+
+    getFeaturedVideo().then((result) => {
+      if (!isMounted) return;
+      setFeaturedVideo(result.video);
+      setSource(result.source);
+    });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   useEffect(() => {
     document.body.style.overflow = isModalOpen ? "hidden" : "";
@@ -44,6 +59,10 @@ export function Video() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isModalOpen]);
 
+  if (!featuredVideo) {
+    return null;
+  }
+
   return (
     <section id="video" className="content-section featured-video-section" aria-label="New video">
       <video
@@ -73,6 +92,7 @@ export function Video() {
           Play
         </button>
       </div>
+      {source === "fallback" ? <p className="api-feedback video-feedback">Video API is unavailable. Showing cached video.</p> : null}
 
       {isModalOpen ? (
         <div

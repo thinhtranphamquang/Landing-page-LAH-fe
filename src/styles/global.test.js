@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const css = readFileSync(new URL("./global.css", import.meta.url), "utf8");
+const css = readFileSync(new URL("./global.css", import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const html = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
 
 function getRule(selector) {
