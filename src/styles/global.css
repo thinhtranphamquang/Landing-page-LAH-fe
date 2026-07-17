@@ -2928,7 +2928,7 @@ textarea {
   }
 
   .checkout-page {
-    background: #fcf9f8;
+    background: var(--bg);
   }
 
   .checkout-main {
