@@ -1,16 +1,14 @@
 import React from "react";
 import { useNewsletterForm } from "../../hooks";
 import { countries } from "../../utils";
+import { SectionHeading } from "../elements";
 
 export function Newsletter() {
   const { fields, status, handleChange, handleSubmit } = useNewsletterForm();
 
   return (
     <section id="newsletter" className="content-section">
-      <div className="section-heading">
-        <p className="section-index">04</p>
-        <h2>N E W S L E T T E R</h2>
-      </div>
+      <SectionHeading title="N E W S L E T T E R" />
 
       <div className="newsletter-panel">
         <div className="newsletter-copy">
