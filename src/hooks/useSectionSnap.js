@@ -1,13 +1,22 @@
 import { useEffect, useRef } from "react";
 import { navItems } from "../utils";
 import {
+  SECTION_SNAP_ANIMATION_MS,
   SECTION_SNAP_LOCK_MS,
   SECTION_SNAP_MIN_WIDTH,
+  SECTION_SNAP_RELEASE_DELAY_MS,
+  POST_SNAP_INTENT_DELTA_THRESHOLD,
+  POST_SNAP_TAIL_QUIET_MS,
   getAdjacentSectionIndex,
   getKeyboardSectionIntent,
   getNearestSectionIndex,
+  getSectionSnapScrollPosition,
+  getSectionSnapTarget,
   getSectionIds,
-  getWheelSectionIntent,
+  getWheelGestureState,
+  isSectionSnapSettled,
+  shouldRefreshSnapLock,
+  shouldPreventNativeWheel,
   shouldEnableSectionSnap,
 } from "./useSectionSnapUtils";
 
@@ -39,7 +48,13 @@ function hasOpenVideoModal() {
 
 export function useSectionSnap({ enabled = true } = {}) {
   const isAnimatingRef = useRef(false);
+  const isScrollAnimationInProgressRef = useRef(false);
+  const animationFrameRef = useRef(0);
+  const fallbackTimerRef = useRef(0);
   const unlockTimerRef = useRef(0);
+  const wheelDeltaAccumulatorRef = useRef(0);
+  const lastWheelEventAtRef = useRef(0);
+  const postSnapTailActiveRef = useRef(false);
 
   useEffect(() => {
     if (!enabled) {
@@ -58,14 +73,78 @@ export function useSectionSnap({ enabled = true } = {}) {
         prefersReducedMotion: reducedMotionQuery.matches,
       });
 
-    const unlockSoon = () => {
+    const clearPendingSnap = () => {
+      window.cancelAnimationFrame(animationFrameRef.current);
+      window.clearTimeout(fallbackTimerRef.current);
+      window.clearTimeout(unlockTimerRef.current);
+    };
+
+    const scheduleSnapUnlock = () => {
       window.clearTimeout(unlockTimerRef.current);
       unlockTimerRef.current = window.setTimeout(() => {
         isAnimatingRef.current = false;
+        isScrollAnimationInProgressRef.current = false;
+        wheelDeltaAccumulatorRef.current = 0;
+      }, SECTION_SNAP_RELEASE_DELAY_MS);
+    };
+
+    const markSnapComplete = () => {
+      postSnapTailActiveRef.current = true;
+      scheduleSnapUnlock();
+    };
+
+    const getMaxScrollTop = () =>
+      Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+
+    const animateToScrollTop = (targetTop) => {
+      clearPendingSnap();
+
+      const startTop = Math.round(window.scrollY);
+
+      if (isSectionSnapSettled(startTop, targetTop)) {
+        window.scrollTo({ top: targetTop, left: window.scrollX, behavior: "auto" });
+        isAnimatingRef.current = false;
+        isScrollAnimationInProgressRef.current = false;
+        wheelDeltaAccumulatorRef.current = 0;
+        postSnapTailActiveRef.current = false;
+        return;
+      }
+
+      isAnimatingRef.current = true;
+      isScrollAnimationInProgressRef.current = true;
+      wheelDeltaAccumulatorRef.current = 0;
+      postSnapTailActiveRef.current = false;
+      const startedAt = window.performance.now();
+
+      const step = (now) => {
+        const progress = Math.min((now - startedAt) / SECTION_SNAP_ANIMATION_MS, 1);
+        const nextTop = getSectionSnapScrollPosition(startTop, targetTop, progress);
+
+        window.scrollTo({ top: nextTop, left: window.scrollX, behavior: "auto" });
+
+        if (progress < 1) {
+          animationFrameRef.current = window.requestAnimationFrame(step);
+          return;
+        }
+
+        window.scrollTo({ top: targetTop, left: window.scrollX, behavior: "auto" });
+        isScrollAnimationInProgressRef.current = false;
+        window.clearTimeout(fallbackTimerRef.current);
+        markSnapComplete();
+      };
+
+      animationFrameRef.current = window.requestAnimationFrame(step);
+
+      window.clearTimeout(fallbackTimerRef.current);
+      fallbackTimerRef.current = window.setTimeout(() => {
+        window.cancelAnimationFrame(animationFrameRef.current);
+        window.scrollTo({ top: targetTop, left: window.scrollX, behavior: "auto" });
+        isScrollAnimationInProgressRef.current = false;
+        markSnapComplete();
       }, SECTION_SNAP_LOCK_MS);
     };
 
-    const scrollToSectionIndex = (targetIndex, behavior = "smooth") => {
+    const scrollToSectionIndex = (targetIndex) => {
       const sectionElements = getSectionElements(sectionIds);
       const targetSection = sectionElements[targetIndex];
 
@@ -73,9 +152,12 @@ export function useSectionSnap({ enabled = true } = {}) {
         return;
       }
 
-      isAnimatingRef.current = true;
-      targetSection.scrollIntoView({ behavior, block: "start" });
-      unlockSoon();
+      const targetTop = getSectionSnapTarget(
+        targetSection.getBoundingClientRect().top + window.scrollY,
+        getMaxScrollTop(),
+      );
+
+      animateToScrollTop(targetTop);
     };
 
     const getCurrentSectionIndex = () => {
@@ -84,19 +166,54 @@ export function useSectionSnap({ enabled = true } = {}) {
     };
 
     const handleWheel = (event) => {
-      if (!canSnap() || hasOpenVideoModal() || isModalInteraction(event.target)) {
-        return;
-      }
+      const shouldCaptureWheel = shouldPreventNativeWheel({
+        canSnap: canSnap(),
+        hasOpenVideoModal: hasOpenVideoModal(),
+        isModalInteraction: isModalInteraction(event.target),
+      });
 
-      const direction = getWheelSectionIntent(event.deltaY);
-
-      if (!direction) {
+      if (!shouldCaptureWheel) {
         return;
       }
 
       event.preventDefault();
+      const now = window.performance.now();
+      const elapsedSinceLastWheel = lastWheelEventAtRef.current
+        ? now - lastWheelEventAtRef.current
+        : Number.POSITIVE_INFINITY;
+      lastWheelEventAtRef.current = now;
 
       if (isAnimatingRef.current) {
+        wheelDeltaAccumulatorRef.current = 0;
+        if (
+          shouldRefreshSnapLock({
+            isSnapping: isAnimatingRef.current,
+            isAnimationInProgress: isScrollAnimationInProgressRef.current,
+          })
+        ) {
+          scheduleSnapUnlock();
+        }
+        return;
+      }
+
+      const shouldDiscardPostSnapTail =
+        postSnapTailActiveRef.current &&
+        elapsedSinceLastWheel < POST_SNAP_TAIL_QUIET_MS &&
+        Math.abs(event.deltaY) < POST_SNAP_INTENT_DELTA_THRESHOLD;
+      const wheelGesture = getWheelGestureState(
+        wheelDeltaAccumulatorRef.current,
+        event.deltaY,
+        undefined,
+        shouldDiscardPostSnapTail,
+      );
+      wheelDeltaAccumulatorRef.current = wheelGesture.accumulatedDelta;
+      const direction = wheelGesture.direction;
+
+      if (!shouldDiscardPostSnapTail) {
+        postSnapTailActiveRef.current = false;
+      }
+
+      if (!direction) {
         return;
       }
 
@@ -105,6 +222,7 @@ export function useSectionSnap({ enabled = true } = {}) {
       const nextIndex = getAdjacentSectionIndex(currentIndex, direction, sectionElements.length);
 
       if (nextIndex === currentIndex) {
+        wheelDeltaAccumulatorRef.current = 0;
         return;
       }
 
@@ -149,7 +267,7 @@ export function useSectionSnap({ enabled = true } = {}) {
 
     return () => {
       document.documentElement.classList.remove("landing-section-snap");
-      window.clearTimeout(unlockTimerRef.current);
+      clearPendingSnap();
       window.removeEventListener("wheel", handleWheel);
       window.removeEventListener("keydown", handleKeyDown);
     };

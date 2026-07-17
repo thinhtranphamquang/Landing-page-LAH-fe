@@ -1,7 +1,7 @@
 import React from "react";
 import { useMusicInteraction } from "../../hooks";
 import { musicItems } from "../../utils";
-import { CustomCursor, ViewMoreButton } from "../elements";
+import { CustomCursor, SectionHeading, ViewMoreButton } from "../elements";
 
 export function Music() {
   const {
@@ -20,10 +20,7 @@ export function Music() {
 
   return (
     <section id="music" className="content-section music-section">
-      <div className="section-heading">
-        <p className="section-index">02</p>
-        <h2>M U S I C</h2>
-      </div>
+      <SectionHeading title="M U S I C" />
       <div
         ref={shellRef}
         className={`horizontal-shell marquee-shell music-shell${cursor.visible ? ` is-edge-${cursor.side}` : ""}`}
