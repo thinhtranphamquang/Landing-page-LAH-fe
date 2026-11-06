@@ -2,3 +2,11 @@ node_modules/
 dist/
 .DS_Store
 *.log
+.codex-run/
+.superpowers/
+tmp_favicon_preview/
+
+/output/
+/.playwright-cli/
+.vercel
+.env*

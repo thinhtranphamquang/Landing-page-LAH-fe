@@ -25,41 +25,34 @@ export function StorePage() {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
   const [source, setSource] = useState("api");
+  const [categoryError, setCategoryError] = useState(false);
+  const [retry, setRetry] = useState(0);
   const { shellRef, cursor, handlePointerMove, resetCursor } = useEdgeCursor();
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchCategories = async () => {
-      const result = await getCategories();
+    let active = true;
+    getCategories().then((result) => {
+      if (!active) return;
       setCategories(result.categories);
-    };
-
-    fetchCategories();
-  }, []);
+      setCategoryError(Boolean(result.error));
+    });
+    return () => { active = false; };
+  }, [retry]);
 
   useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        setLoading(true);
-
-        const result = await getProducts({
-          category: activeCategory,
-          page,
-          pageSize: INITIAL_VISIBLE_COUNT,
-        });
-
-        setProducts((current) => (page === 1 ? result.items : [...current, ...result.items]));
-        setHasMore(result.pagination.hasMore);
-        setSource(result.source);
-      } catch (error) {
-        console.error(error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchProducts();
-  }, [activeCategory, page]);
+    let active = true;
+    setLoading(true);
+    setSource("api");
+    getProducts({ category: activeCategory, page, pageSize: INITIAL_VISIBLE_COUNT }).then((result) => {
+      if (!active) return;
+      setProducts((current) => result.error ? [] : page === 1 ? result.items : [...current, ...result.items]);
+      setHasMore(result.pagination.hasMore);
+      setSource(result.source);
+      setLoading(false);
+    });
+    return () => { active = false; };
+  }, [activeCategory, page, retry]);
 
   const handleCategoryChange = (categoryId) => {
     setActiveCategory(categoryId);
@@ -126,9 +119,10 @@ export function StorePage() {
           </div>
         </div>
 
-        {source === "fallback" ? <p className="api-feedback">Store API is unavailable. Showing cached products.</p> : null}
-        {!loading && !products.length ? <p className="api-feedback">No products found for this category.</p> : null}
-        {hasMore ? (
+        {loading ? <p role="status" className="api-feedback">Loading products…</p> : null}
+        {source === "error" || categoryError ? <div role="alert" className="api-feedback">Unable to load the store. <button onClick={() => { setPage(1); setProducts([]); setRetry((n) => n + 1); }}>Retry</button></div> : null}
+        {!loading && source === "api" && !categoryError && !products.length ? <p className="api-feedback">No products found for this category.</p> : null}
+        {hasMore && !loading ? (
           <div className="section-footer store-page-footer">
             <button className="action-button" type="button" onClick={() => setPage((currentPage) => currentPage + 1)}>
               Load More
