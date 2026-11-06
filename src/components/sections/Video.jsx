@@ -1,16 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import { getFeaturedVideo } from "../../services/contentService";
 
-function getYouTubeEmbedUrl(url) {
-  const parsedUrl = new URL(url, window.location.origin);
-  const videoId = parsedUrl.searchParams.get("v") || parsedUrl.pathname.split("/").filter(Boolean).pop();
-
-  return `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1`;
-}
+import { getYouTubeEmbedUrl } from "./newsCarouselUtils";
 
 export function Video() {
   const [featuredVideo, setFeaturedVideo] = useState(null);
-  const [source, setSource] = useState("api");
+  const [source, setSource] = useState("loading");
+  const [retry, setRetry] = useState(0);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const teaserVideoRef = useRef(null);
   const embedUrl = featuredVideo ? getYouTubeEmbedUrl(featuredVideo.url) : "";
@@ -18,6 +14,7 @@ export function Video() {
   useEffect(() => {
     let isMounted = true;
 
+    setSource("loading");
     getFeaturedVideo().then((result) => {
       if (!isMounted) return;
       setFeaturedVideo(result.video);
@@ -27,7 +24,7 @@ export function Video() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [retry]);
 
   useEffect(() => {
     document.body.style.overflow = isModalOpen ? "hidden" : "";
@@ -60,12 +57,12 @@ export function Video() {
   }, [isModalOpen]);
 
   if (!featuredVideo) {
-    return null;
+    return <section id="video" className="content-section" aria-label="Video"><div className="api-feedback" role={source === "error" ? "alert" : "status"}>{source === "loading" ? "Loading video…" : source === "error" ? "Unable to load video." : "No published video yet."}{source === "error" && <button onClick={() => setRetry(n => n + 1)}>Retry</button>}</div></section>;
   }
 
   return (
     <section id="video" className="content-section featured-video-section" aria-label="New video">
-      <video
+      {featuredVideo.teaserUrl ? <video
         ref={teaserVideoRef}
         className="featured-video-media"
         autoPlay
@@ -76,12 +73,12 @@ export function Video() {
         aria-hidden="true"
       >
         <source src={featuredVideo.teaserUrl} type="video/mp4" />
-      </video>
+      </video> : featuredVideo.imageUrl ? <img className="featured-video-media" src={featuredVideo.imageUrl} alt="" /> : null}
 
       <div className="featured-video-scrim" aria-hidden="true" />
 
       <div className="featured-video-overlay">
-        <p>NEW VIDEO</p>
+        <p>{featuredVideo.label}</p>
         <h2>{featuredVideo.title}</h2>
         <button
           className="featured-video-play"
@@ -92,7 +89,6 @@ export function Video() {
           Play
         </button>
       </div>
-      {source === "fallback" ? <p className="api-feedback video-feedback">Video API is unavailable. Showing cached video.</p> : null}
 
       {isModalOpen ? (
         <div

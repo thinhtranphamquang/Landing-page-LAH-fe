@@ -1,3 +1,4 @@
+import { sanitizeCart } from "../utils/cartData";
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 
 const CartContext = createContext(null);
@@ -11,7 +12,7 @@ function readStoredCart() {
   try {
     const storedCart = window.localStorage.getItem(CART_STORAGE_KEY);
     const parsedCart = storedCart ? JSON.parse(storedCart) : [];
-    return Array.isArray(parsedCart) ? parsedCart : [];
+    return sanitizeCart(parsedCart);
   } catch {
     return [];
   }
@@ -22,6 +23,7 @@ function toCartItem(product, quantity) {
     id: product.id,
     title: product.title,
     type: product.type,
+    deliveryType: product.deliveryType,
     price: product.price,
     imageUrl: product.imageUrl,
     shipsOn: product.shipsOn,
@@ -43,22 +45,23 @@ export function CartProvider({ children }) {
   }, [items]);
 
   const addItem = (product, quantity = 1) => {
+    if (!product || product.status === "SOLD OUT" || !Number.isInteger(quantity) || quantity < 1) return;
     setItems((currentItems) => {
       const existingItem = currentItems.find((item) => item.id === product.id);
 
       if (existingItem) {
         return currentItems.map((item) =>
-          item.id === product.id ? { ...item, quantity: item.quantity + quantity } : item,
+          item.id === product.id ? toCartItem(product, Math.min(99, item.quantity + quantity)) : item,
         );
       }
 
-      return [...currentItems, toCartItem(product, quantity)];
+      return sanitizeCart([...currentItems, toCartItem(product, quantity)]);
     });
   };
 
   const increaseItem = (productId) => {
     setItems((currentItems) =>
-      currentItems.map((item) => (item.id === productId ? { ...item, quantity: item.quantity + 1 } : item)),
+      currentItems.map((item) => (item.id === productId ? { ...item, quantity: Math.min(99, item.quantity + 1) } : item)),
     );
   };
 
@@ -75,7 +78,7 @@ export function CartProvider({ children }) {
   };
 
   const itemCount = items.reduce((total, item) => total + item.quantity, 0);
-  const subtotal = items.reduce((total, item) => total + item.price * item.quantity, 0);
+  const subtotal = items.some(item => item.price == null) ? null : items.reduce((total, item) => total + item.price * item.quantity, 0);
 
   const value = useMemo(
     () => ({

@@ -1,258 +1,65 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { CookieBanner } from "../components/elements";
 import { Footer, StoreNavbar } from "../components/layout";
 import { useCart } from "../context";
-import { submitCheckout } from "../services/checkoutService";
-
-const paymentMethods = [
-  { id: "momo", label: "MoMo", detail: "Local wallet" },
-  { id: "vietqr", label: "VietQR", detail: "Bank transfer" },
-  { id: "card", label: "Credit card", detail: "Visa / Mastercard" },
-  { id: "paypal", label: "PayPal", detail: "International" },
-];
-
-function formatPrice(price) {
-  return `$${price.toFixed(2)}`;
-}
-
-function isValidEmail(email) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-}
+import { quoteCheckout } from "../services/checkoutService";
+import { formatPrice } from "../utils/money";
 
 export function CheckoutPage() {
-  const { items, itemCount, subtotal } = useCart();
-  const [formValues, setFormValues] = useState({
-    email: "",
-    firstName: "",
-    lastName: "",
-  });
-  const [emailError, setEmailError] = useState("");
-  const [showPayment, setShowPayment] = useState(false);
-  const [selectedPayment, setSelectedPayment] = useState("momo");
-  const [checkoutStatus, setCheckoutStatus] = useState({ message: "", error: false, submitting: false });
-
-  const total = useMemo(() => subtotal, [subtotal]);
-
-  const handleFieldChange = (event) => {
-    const { name, value } = event.target;
-    setFormValues((currentValues) => ({ ...currentValues, [name]: value }));
-    if (name === "email") {
-      setEmailError("");
-    }
-  };
-
-  const handleContinue = (event) => {
-    event.preventDefault();
-
-    if (!isValidEmail(formValues.email.trim())) {
-      setEmailError("Please enter a valid email address.");
-      setShowPayment(false);
-      return;
-    }
-
-    setEmailError("");
-    setShowPayment(true);
-  };
-
-  const handlePaymentSubmit = async () => {
-    if (!items.length) {
-      setCheckoutStatus({ message: "Your cart is empty.", error: true, submitting: false });
-      return;
-    }
-
-    setCheckoutStatus({ message: "", error: false, submitting: true });
-    const result = await submitCheckout({
-      customer: {
-        email: formValues.email.trim(),
-        firstName: formValues.firstName.trim(),
-        lastName: formValues.lastName.trim(),
-      },
-      items,
-      paymentMethod: selectedPayment,
-      total,
-    });
-
-    setCheckoutStatus({
-      message: result.message,
-      error: !result.ok,
-      submitting: false,
-    });
-  };
-
+  const { items, itemCount, removeItem } = useCart();
+  const [attempt, setAttempt] = useState(0);
+  const [state, setState] = useState({ cartKey: "", loading: true });
+  const cartKey = JSON.stringify(items.map(item => [item.id, item.quantity]));
+  useEffect(() => {
+    let active = true;
+    setState({ cartKey, loading: true });
+    if (!items.length) { setState({ cartKey, loading: false }); return; }
+    quoteCheckout(items).then(result => { if (active) setState({ cartKey, loading: false, ...result }); });
+    return () => { active = false; };
+  }, [cartKey, attempt]);
+  const current = state.cartKey === cartKey ? state : { loading: true };
+  const quote = current.ok ? current.quote : null;
   return (
     <div className="page-shell theme-store checkout-page">
       <StoreNavbar />
-
       <main className="checkout-main">
         <section className="checkout-contact-panel" aria-labelledby="checkout-contact-title">
-          <div className="checkout-brand-lockup" aria-label="LAH Official Store">
-            <span>LAH</span>
-            <small>Official Digital Store</small>
-          </div>
-
-          <form className="checkout-form" onSubmit={handleContinue} noValidate>
-            <header className="checkout-section-header">
-              <p className="section-index">Digital delivery</p>
-              <h1 id="checkout-contact-title">C O N T A C T</h1>
-            </header>
-
-            <label className="checkout-field">
-              <span>Email *</span>
-              <input
-                type="email"
-                name="email"
-                value={formValues.email}
-                onChange={handleFieldChange}
-                placeholder="you@example.com"
-                aria-invalid={emailError ? "true" : "false"}
-                aria-describedby={emailError ? "checkout-email-error" : "checkout-delivery-note"}
-                required
-              />
-            </label>
-            {emailError ? (
-              <p className="checkout-error" id="checkout-email-error">
-                {emailError}
-              </p>
-            ) : null}
-
-            <div className="checkout-name-grid">
-              <label className="checkout-field">
-                <span>First Name</span>
-                <input
-                  type="text"
-                  name="firstName"
-                  value={formValues.firstName}
-                  onChange={handleFieldChange}
-                  placeholder="First name"
-                />
-              </label>
-
-              <label className="checkout-field">
-                <span>Last Name</span>
-                <input
-                  type="text"
-                  name="lastName"
-                  value={formValues.lastName}
-                  onChange={handleFieldChange}
-                  placeholder="Last name"
-                />
-              </label>
-            </div>
-
-            <p className="checkout-digital-note" id="checkout-delivery-note">
-              Digital products will be sent directly to your email after successful payment.
-            </p>
-
-            <button className="checkout-continue-button" type="submit">
-              Continue to payment
-            </button>
-          </form>
-
-          {showPayment ? (
-            <section className="checkout-payment-panel" aria-labelledby="checkout-payment-title">
-              <header>
-                <h2 id="checkout-payment-title">Payment</h2>
-                <p>All transactions are secure and encrypted.</p>
-              </header>
-
-              <div className="payment-method-list">
-                {paymentMethods.map((method) => (
-                  <label className="payment-method" key={method.id}>
-                    <input
-                      type="radio"
-                      name="paymentMethod"
-                      value={method.id}
-                      checked={selectedPayment === method.id}
-                      onChange={() => setSelectedPayment(method.id)}
-                    />
-                    <span>
-                      <strong>{method.label}</strong>
-                      <small>{method.detail}</small>
-                    </span>
-                  </label>
-                ))}
-              </div>
-
-              {selectedPayment === "card" ? (
-                <div className="card-payment-fields" aria-label="Credit card details">
-                  <label className="checkout-field">
-                    <span>Card number</span>
-                    <input type="text" inputMode="numeric" placeholder="Card number" />
-                  </label>
-                  <div className="checkout-name-grid">
-                    <label className="checkout-field">
-                      <span>Expiration date</span>
-                      <input type="text" placeholder="MM / YY" />
-                    </label>
-                    <label className="checkout-field">
-                      <span>Security code</span>
-                      <input type="text" inputMode="numeric" placeholder="CVV" />
-                    </label>
-                  </div>
-                  <label className="checkout-field">
-                    <span>Name on card</span>
-                    <input type="text" placeholder="Name on card" />
-                  </label>
-                </div>
-              ) : null}
-
-              <button className="checkout-continue-button" type="button" onClick={handlePaymentSubmit}>
-                {checkoutStatus.submitting ? "Processing..." : "Complete payment"}
-              </button>
-              {checkoutStatus.message ? (
-                <p className={`checkout-status${checkoutStatus.error ? " is-error" : ""}`}>
-                  {checkoutStatus.message}
-                </p>
-              ) : null}
-            </section>
-          ) : null}
+          <div className="checkout-brand-lockup" aria-label="LAH Official Store"><span>LAH</span><small>Official Store</small></div>
+          <header className="checkout-section-header"><p className="section-index">Order review</p><h1 id="checkout-contact-title">C H E C K O U T</h1></header>
+          <p className="checkout-digital-note" role="status">Checkout is not open yet. You can review your cart; no order or payment has been created.</p>
+          {current.loading && items.length > 0 && <p role="status">Checking latest prices and availability…</p>}
+          {!current.loading && current.message && <div role="alert">
+            <p className="checkout-error">{current.message}</p>
+            {current.unavailableIds?.map(id => <button key={id} className="checkout-continue-button" onClick={() => removeItem(id)}>Remove {items.find(item => item.id === id)?.title || id}</button>)}
+            <button className="checkout-continue-button" onClick={() => setAttempt(value => value + 1)}>Check again</button>
+          </div>}
+          {quote && <section className="checkout-payment-panel" aria-labelledby="checkout-payment-title">
+            <h2 id="checkout-payment-title">Payment &amp; delivery</h2>
+            <p>Currency: VND · Payment method: MoMo</p>
+            {quote.requiresDigitalDelivery && <p>Digital products: PDF delivery by email after confirmed payment, with a YouTube link when included. Digital delivery is not open yet.</p>}
+            {quote.requiresShipping && <p>Physical products: delivery within Vietnam only. Shipping fees have not been set; the final total is not available yet.</p>}
+            <button className="checkout-continue-button" disabled>Payment not available yet</button>
+            <button className="checkout-continue-button" onClick={() => setAttempt(value => value + 1)}>Refresh prices</button>
+          </section>}
+          <a href="/store">Back to Store</a>
         </section>
-
         <aside className="checkout-summary-panel" aria-labelledby="checkout-summary-title">
-          <header className="checkout-section-header">
-            <p className="section-index">{itemCount ? `${itemCount} item${itemCount > 1 ? "s" : ""}` : "Cart"}</p>
-            <h2 id="checkout-summary-title">Y O U R&nbsp;&nbsp;O R D E R</h2>
-          </header>
-
+          <header className="checkout-section-header"><p className="section-index">{itemCount} item{itemCount === 1 ? "" : "s"}</p><h2 id="checkout-summary-title">Y O U R&nbsp;&nbsp;C A R T</h2></header>
           <div className="checkout-order-list">
-            {items.length ? (
-              items.map((item) => (
-                <article className="checkout-order-item" key={item.id}>
-                  <div className="checkout-order-thumb">
-                    <img src={item.imageUrl} alt={`${item.title} ${item.type}`} loading="lazy" />
-                    <span>{item.quantity}</span>
-                  </div>
-                  <div>
-                    <h3>
-                      {item.title} {item.type}
-                    </h3>
-                  </div>
-                  <strong>{formatPrice(item.price * item.quantity)}</strong>
-                </article>
-              ))
-            ) : (
-              <div className="checkout-empty-order">
-                <p>Your cart is empty.</p>
-                <a href="/store">Back to Store</a>
-              </div>
-            )}
+            {items.length ? (quote?.items || items).map(item => <article className="checkout-order-item" key={item.id}>
+              <div className="checkout-order-thumb"><img src={item.imageUrl} alt={item.title} loading="lazy" /><span>{item.quantity}</span></div>
+              <div><h3>{item.title} {item.type}</h3></div>
+              <strong>{quote ? formatPrice(item.lineTotal) : "—"}</strong>
+            </article>) : <div className="checkout-empty-order"><p>Your cart is empty.</p><a href="/store">Back to Store</a></div>}
           </div>
-
           <div className="checkout-total-box">
-            <div>
-              <span>Subtotal</span>
-              <strong>{formatPrice(subtotal)}</strong>
-            </div>
-            <div className="checkout-total-row">
-              <span>Total</span>
-              <strong>{formatPrice(total)}</strong>
-            </div>
+            <div><span>Subtotal</span><strong>{formatPrice(quote?.subtotal)}</strong></div>
+            {quote?.requiresShipping && <div><span>Shipping</span><strong>To be confirmed</strong></div>}
+            <div className="checkout-total-row"><span>Total</span><strong>{quote?.requiresShipping ? "To be confirmed" : formatPrice(quote?.total)}</strong></div>
           </div>
         </aside>
       </main>
-
-      <Footer />
-      <CookieBanner />
+      <Footer /><CookieBanner />
     </div>
   );
 }

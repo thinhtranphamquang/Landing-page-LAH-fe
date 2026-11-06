@@ -1,9 +1,7 @@
+import { formatPrice } from "../../utils/money";
 import React, { useEffect } from "react";
 import { useCart } from "../../context";
 
-function formatPrice(price) {
-  return `$${price.toFixed(2)}`;
-}
 
 function TrashIcon() {
   return (
@@ -118,7 +116,7 @@ export function CartSidebar() {
             <span>Subtotal:</span>
             <strong>{formatPrice(subtotal)}</strong>
           </div>
-          <p>Shipping and taxes calculated at checkout</p>
+          <p>Prices and availability checked at checkout</p>
           <button className="cart-checkout-button" type="button" disabled={!items.length} onClick={handleCheckout}>
             Checkout
           </button>
