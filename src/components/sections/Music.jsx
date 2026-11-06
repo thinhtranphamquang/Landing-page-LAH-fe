@@ -7,14 +7,16 @@ export function Music() {
   const [items, setItems] = useState([]);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
-  const [source, setSource] = useState("api");
+  const [source, setSource] = useState("loading");
+  const [retry, setRetry] = useState(0);
 
   useEffect(() => {
     let isMounted = true;
 
+    setSource("loading");
     getMusic({ page, pageSize: 4 }).then((result) => {
       if (!isMounted) return;
-      setItems((current) => (page === 1 ? result.items : [...current, ...result.items]));
+      setItems((current) => (result.error ? [] : page === 1 ? result.items : [...current, ...result.items]));
       setHasMore(result.pagination.hasMore);
       setSource(result.source);
     });
@@ -22,7 +24,7 @@ export function Music() {
     return () => {
       isMounted = false;
     };
-  }, [page]);
+  }, [page, retry]);
 
   const {
     isPaused,
@@ -93,20 +95,18 @@ export function Music() {
                     <div className="card-copy">
                       <p className="card-kicker">{item.type}</p>
                       <h3>{item.title}</h3>
-                      {item.shopUrl ? (
-                        <a className="inline-link" href={item.shopUrl}>
-                          Shop
-                        </a>
-                      ) : null}
                     </div>
                   </a>
+                  {item.shopUrl ? <a className="inline-link" href={item.shopUrl}>Shop</a> : null}
                 </article>
               ))}
             </div>
           </div>
         </div>
       </div>
-      {source === "fallback" ? <p className="api-feedback">Music API is unavailable. Showing cached releases.</p> : null}
+      {source === "loading" && <p className="api-feedback" role="status">Loading music…</p>}
+      {source === "api" && !items.length && <p className="api-feedback">No published music yet.</p>}
+      {source === "error" && <p className="api-feedback" role="alert">Unable to load music. <button onClick={() => { setPage(1); setRetry(n => n + 1); }}>Retry</button></p>}
       <div className="section-footer">
         {hasMore ? (
           <button className="action-button" type="button" onClick={() => setPage((currentPage) => currentPage + 1)}>

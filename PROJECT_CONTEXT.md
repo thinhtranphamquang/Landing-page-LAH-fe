@@ -1,3 +1,5 @@
+> Cập nhật 06/11/2026: trạng thái mới nhất nằm trong root AGENTS + handoff mục 25–26 và STORE_API.md. Các mục dưới là lịch sử thiết kế/baseline. Hiện dùng VITE_API_URL; CMS có Nháp/Xuất bản và ảnh Supabase Storage; newsletter lưu DB; Store dùng VND + digital/physical. Checkout mới chỉ review giá server, chưa thanh toán/gửi PDF. Admin nằm ở repo riêng.
+
 # LAH Frontend Project Context
 
 File này dùng để nạp lại context khi mở một hộp thoại Codex mới cho dự án LAH. Khi bắt đầu chat mới, yêu cầu Codex đọc file này trước khi sửa code.

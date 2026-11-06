@@ -1,3 +1,4 @@
+import { formatPrice } from "../utils/money";
 import React, { useEffect, useState } from "react";
 import { CookieBanner } from "../components/elements";
 import { Footer, StoreNavbar } from "../components/layout";
@@ -13,9 +14,6 @@ function getProductIdFromPath() {
   return segments[segments.length - 1] ?? "";
 }
 
-function formatPrice(price) {
-  return `$${price.toFixed(2)}`;
-}
 
 export function ProductPage() {
   const productId = getProductIdFromPath();

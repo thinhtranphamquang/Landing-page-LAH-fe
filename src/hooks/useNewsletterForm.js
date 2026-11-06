@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { subscribeNewsletter } from "../services/newsletterService";
 
 const initialFields = {
@@ -9,11 +9,11 @@ const initialFields = {
 };
 
 export function useNewsletterForm() {
+  const inFlight = useRef(false);
   const [fields, setFields] = useState(initialFields);
   const [status, setStatus] = useState({
     submitted: false,
     message: "",
-    verificationDeadline: null,
     error: false,
     submitting: false,
   });
@@ -25,14 +25,16 @@ export function useNewsletterForm() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (inFlight.current) return;
+    inFlight.current = true;
 
     setStatus((current) => ({ ...current, submitting: true, error: false }));
     const result = await subscribeNewsletter(fields);
 
+    inFlight.current = false;
     setStatus({
       submitted: true,
       message: result.message,
-      verificationDeadline: result.verificationDeadline,
       error: !result.ok,
       submitting: false,
     });

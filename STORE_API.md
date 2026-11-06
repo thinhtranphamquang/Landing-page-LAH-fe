@@ -1,19 +1,34 @@
-# Store API integration
+# Public API integration — 2026-11-06
 
-VITE_API_URL defaults to http://localhost:3001/api. Restart Vite after changing env.
-The store listing, categories and product details use server data only; API errors
-never return bundled storeData samples. List 200 [] is an empty state, missing
-product 404 is not-found, network/500 is an error with retry. Async list responses
-are ignored after a category/page change so an old response cannot overwrite it.
+`VITE_API_URL` defaults to `http://localhost:3001/api`; restart Vite after changing
+it. The tracked local .env only contains this public URL and now uses port 3001.
+Backend, Admin and Public are three separate sibling repos.
 
-SOLD_OUT disables Add to cart on the detail page. This does not validate products
-already in the persisted cart or complete checkout/payment. Currency formatting
-remains the existing dollar display; release currency still needs a product decision.
+Store categories/products come only from the server. Lists can be 200 []; missing
+product is 404; API errors show retry instead of bundled samples. Product reads
+preserve description, availability, shipping notes, fixed ID and `delivery_type`.
+Prices are whole VND. SOLD_OUT blocks add-to-cart. Persisted cart entries are
+sanitized, but cached display data never authorizes payment.
 
-A page reload/new visit fetches current data after Admin edits; realtime updates
-are not implemented. CMS/news/music/video curated content and newsletter/checkout
-fallbacks are separate pending work and are not covered by this store change.
+Checkout sends only product IDs/quantities to POST `/checkout/quote`. It displays
+current server prices and rejects missing/sold-out products, invalid quantities or
+duplicate IDs. Digital products have no shipping; physical/mixed carts are VN-only,
+with unknown shipping and final total until shipping rules are set. No customer
+PII is collected while payment is closed. No local checkout queue or fake payment
+success. MoMo is selected, but no merchant credentials, orders, signed IPN or PDF
+email delivery are connected; payment stays disabled.
 
-Validation: npm run build; node --test src/services/storeApiCore.test.js plus the
-existing six regression test files. Cross-repo integration: run npm run test:db in
-the sibling backend (disposable local PostgreSQL).
+CMS News/Music/Video reads only Published entries. NEWS combines all three kinds,
+sorts dates and displays up to 10. Empty/error states retain the section anchor,
+with retry on errors and no curated fallback. Images in `/api/media/` resolve
+against the API origin; private drafts are not exposed by the backend. Admin
+updates become visible on reload/new visit, not realtime push.
+
+Newsletter POST `/newsletter` records a Pending request in DB. Only explicit
+`accepted: true` is success; there is no localStorage fallback, inbox promise or
+invented verification deadline. Resend is selected; sender domain and email integration are still pending.
+
+Validation: `npm run build`; all src `*.test.js` with `node --test` (50 tests).
+Backend `npm run test:db` runs sibling service cores against local PostgreSQL.
+Browser CMS/newsletter checked live Supabase; checkout digital/mixed cart checked
+on separate local QA ports 3002/5175. Not a completed payment or production release.

@@ -1,13 +1,10 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { getNews } from "../../services/contentService";
-import { newsCarouselSlides } from "../../utils";
+import React, { useEffect, useState } from "react";
+import { getNewsCarousel } from "../../services/contentService";
 import {
   getNewsSlideActionKinds,
   getNextNewsSlideIndex,
   getPreviousNewsSlideIndex,
-  getVisibleNewsSlides,
   getYouTubeEmbedUrl,
-  mergeApiNewsIntoCarouselSlides,
 } from "./newsCarouselUtils";
 
 function isExternalUrl(url) {
@@ -89,6 +86,7 @@ function TextNewsSlide({ slide }) {
           </p>
         )}
         {slide.date ? <p className="news-hero-date">{slide.date}</p> : null}
+        {slide.summary ? <p>{slide.summary}</p> : null}
         <SlideActions slide={slide} />
       </div>
     </article>
@@ -111,9 +109,9 @@ function VideoSlide({ slide, onPlay }) {
 }
 
 export function News() {
-  const curatedSlides = useMemo(() => getVisibleNewsSlides(newsCarouselSlides), []);
-  const [slides, setSlides] = useState(curatedSlides);
-  const [source, setSource] = useState("api");
+  const [slides, setSlides] = useState([]);
+  const [retry, setRetry] = useState(0);
+  const [source, setSource] = useState("loading");
   const [activeIndex, setActiveIndex] = useState(0);
   const [activeVideo, setActiveVideo] = useState(null);
   const activeSlide = slides[activeIndex];
@@ -122,16 +120,18 @@ export function News() {
   useEffect(() => {
     let isMounted = true;
 
-    getNews({ page: 1, pageSize: 10 }).then((result) => {
+    setSource("loading");
+    getNewsCarousel().then((result) => {
       if (!isMounted) return;
-      setSlides(mergeApiNewsIntoCarouselSlides(curatedSlides, result.items));
+      setSlides(result.items);
+      setActiveIndex(0);
       setSource(result.source);
     });
 
     return () => {
       isMounted = false;
     };
-  }, [curatedSlides]);
+  }, [retry]);
 
   const goToPrevious = () => {
     setActiveIndex((index) => getPreviousNewsSlideIndex(index, slides.length));
@@ -166,7 +166,7 @@ export function News() {
   }, [activeVideo]);
 
   if (!activeSlide) {
-    return null;
+    return <section id="news" className="content-section news-carousel-section" aria-label="News"><div className="api-feedback" role={source === "error" ? "alert" : "status"}>{source === "loading" ? "Loading news…" : source === "error" ? "Unable to load news." : "No published news yet."}{source === "error" && <button onClick={() => setRetry(n => n + 1)}>Retry</button>}</div></section>;
   }
 
   return (
@@ -202,7 +202,6 @@ export function News() {
         ) : null}
       </div>
 
-      {source === "fallback" ? <p className="api-feedback">News API is unavailable. Showing cached editorial data.</p> : null}
 
       {slides.length > 1 ? (
         <div className="news-carousel-dots" aria-label="News slide pagination">

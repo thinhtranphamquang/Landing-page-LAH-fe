@@ -15,8 +15,8 @@ export function Newsletter() {
           <p className="card-kicker">Global Newsletter</p>
           <h3>Stay close to new releases, live announcements, and member updates.</h3>
           <p className="generic-copy">
-            Sign up with your full name, email, and country or region. After submission, the
-            interface prompts the listener to verify the address from their inbox.
+            Sign up to receive LAH news by email. We are collecting signup requests;
+            email updates are not yet enabled.
           </p>
         </div>
 
@@ -24,17 +24,17 @@ export function Newsletter() {
           <div className="field-grid">
             <label>
               <span>First Name (名)</span>
-              <input name="firstName" type="text" value={fields.firstName} onChange={handleChange} required />
+              <input name="firstName" type="text" maxLength={100} value={fields.firstName} onChange={handleChange} required />
             </label>
             <label>
               <span>Last Name (姓)</span>
-              <input name="lastName" type="text" value={fields.lastName} onChange={handleChange} required />
+              <input name="lastName" type="text" maxLength={100} value={fields.lastName} onChange={handleChange} required />
             </label>
           </div>
 
           <label>
             <span>Email</span>
-            <input name="email" type="email" value={fields.email} onChange={handleChange} required />
+            <input name="email" type="email" maxLength={254} value={fields.email} onChange={handleChange} required />
           </label>
 
           <label>
@@ -48,12 +48,12 @@ export function Newsletter() {
             </select>
           </label>
 
-          <button className="action-button" type="submit">
+          <button className="action-button" type="submit" disabled={status.submitting}>
             {status.submitting ? "Submitting..." : "Sign Up"}
           </button>
 
           {status.submitted ? (
-            <p className={`form-status${status.error ? " is-error" : ""}`}>
+            <p role="status" className={`form-status${status.error ? " is-error" : ""}`}>
               {status.message}
             </p>
           ) : null}
