@@ -15,8 +15,8 @@ export function Newsletter() {
           <p className="card-kicker">Global Newsletter</p>
           <h3>Stay close to new releases, live announcements, and member updates.</h3>
           <p className="generic-copy">
-            Sign up to receive LAH news by email. We are collecting signup requests;
-            email updates are not yet enabled.
+            Sign up to receive LAH news by email. Confirm your email address to join.
+            You can unsubscribe at any time.
           </p>
         </div>
 
@@ -51,6 +51,7 @@ export function Newsletter() {
           <button className="action-button" type="submit" disabled={status.submitting}>
             {status.submitting ? "Submitting..." : "Sign Up"}
           </button>
+          <p className="generic-copy">By signing up, you agree to receive LAH newsletters after confirming your email.</p>
 
           {status.submitted ? (
             <p role="status" className={`form-status${status.error ? " is-error" : ""}`}>

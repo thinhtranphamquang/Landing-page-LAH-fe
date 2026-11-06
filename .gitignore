@@ -7,3 +7,4 @@ dist/
 tmp_favicon_preview/
 
 /output/
+/.playwright-cli/

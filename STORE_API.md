@@ -24,11 +24,22 @@ with retry on errors and no curated fallback. Images in `/api/media/` resolve
 against the API origin; private drafts are not exposed by the backend. Admin
 updates become visible on reload/new visit, not realtime push.
 
-Newsletter POST `/newsletter` records a Pending request in DB. Only explicit
-`accepted: true` is success; there is no localStorage fallback, inbox promise or
-invented verification deadline. Resend is selected; sender domain and email integration are still pending.
+Newsletter POST `/newsletter` records a Pending request and queues a Resend
+confirmation email. Only explicit `accepted: true` is success; no local fallback
+or proof of inbox delivery. `/newsletter/confirm` and `/newsletter/unsubscribe`
+are public UI routes; their links carry a signed token in the URL fragment.
+Opening a link does not change consent. An explicit button POSTs `{token}` to
+the matching API action, requires the expected server state, then clears the fragment.
+Confirmation expires in 24 hours. Duplicate signups have a one-hour address cooldown;
+they do not reactivate an unsubscribed contact. No campaigns are sent by this UI.
+Backend sender/key/token secret stay private. Current links use local 127.0.0.1:5173;
+configure the backend website origin and FE API URL when deploying to HTTPS.
 
-Validation: `npm run build`; all src `*.test.js` with `node --test` (50 tests).
+Validation: `npm run build`; all src `*.test.js` with `node --test` (51 tests).
 Backend `npm run test:db` runs sibling service cores against local PostgreSQL.
 Browser CMS/newsletter checked live Supabase; checkout digital/mixed cart checked
 on separate local QA ports 3002/5175. Not a completed payment or production release.
+Newsletter confirmation/unsubscribe also checked at 375px/1440px with local DB;
+GET remains Pending, button confirms Active, unsubscribe persists, invalid links
+show errors. Resend accepted one authorized live test; the user confirmed Gmail
+receipt and the live Supabase contact became Active after their confirmation.

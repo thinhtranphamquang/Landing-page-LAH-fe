@@ -1,4 +1,4 @@
-> Cập nhật 06/11/2026: trạng thái mới nhất nằm trong root AGENTS + handoff mục 25–26 và STORE_API.md. Các mục dưới là lịch sử thiết kế/baseline. Hiện dùng VITE_API_URL; CMS có Nháp/Xuất bản và ảnh Supabase Storage; newsletter lưu DB; Store dùng VND + digital/physical. Checkout mới chỉ review giá server, chưa thanh toán/gửi PDF. Admin nằm ở repo riêng.
+> Cập nhật 06/11/2026: trạng thái mới nhất nằm trong root AGENTS + handoff mục 25–28 và STORE_API.md. Các mục dưới là lịch sử thiết kế/baseline. Hiện dùng VITE_API_URL; CMS có Nháp/Xuất bản và ảnh Supabase Storage; newsletter lưu DB, có email xác nhận Resend và trang xác nhận/hủy đăng ký (link local, chưa campaign). Store dùng VND + digital/physical. Checkout mới chỉ review giá server, chưa thanh toán/gửi PDF. Admin nằm ở repo riêng.
 
 # LAH Frontend Project Context
 
