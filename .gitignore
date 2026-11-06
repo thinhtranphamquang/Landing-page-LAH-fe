@@ -8,3 +8,5 @@ tmp_favicon_preview/
 
 /output/
 /.playwright-cli/
+.vercel
+.env*

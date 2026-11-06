@@ -1,6 +1,14 @@
 # Changelog — LAH Public FE
 
-Ghi nhận theo ngày Asia/Bangkok (UTC+7). Đây là bản phát triển, chưa triển khai production.
+Ghi nhận theo ngày Asia/Bangkok (UTC+7). Kết quả deployment được ghi riêng bên dưới.
+
+## 2026-11-06 — Sửa cấu hình Vercel production
+
+- Thêm SPA rewrite cho deep links Store và newsletter; giữ nguyên thiết kế.
+- Production `VITE_API_URL=https://api.leeanhhuy.com/api`; API không còn trỏ sai root.
+- Loại env/private artifacts khỏi upload CLI bằng `.vercelignore`.
+- Build đạt. Backend production đã kiểm tra DB/CMS 200; nội dung Published hiện rỗng.
+- Xem `DEPLOYMENT.md` về nhánh Production và quy trình release.
 
 ## 2026-11-06 — Xác nhận và hủy newsletter
 
