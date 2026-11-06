@@ -22,11 +22,13 @@ export function ProductPage() {
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [source, setSource] = useState("api");
+  const [retry, setRetry] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const { addItem, openCart } = useCart();
 
   useEffect(() => {
     let isMounted = true;
+    setLoading(true);
 
     getProductById(productId).then((result) => {
       if (!isMounted) return;
@@ -38,7 +40,7 @@ export function ProductPage() {
     return () => {
       isMounted = false;
     };
-  }, [productId]);
+  }, [productId, retry]);
 
   if (loading) {
     return (
@@ -62,7 +64,8 @@ export function ProductPage() {
         <main className="site-main store-page-main product-page-main">
           <section className="product-not-found">
             <p className="section-index">Store Product</p>
-            <h1>Product not found</h1>
+            <h1>{source === "error" ? "Unable to load product" : "Product not found"}</h1>
+            {source === "error" ? <button className="action-button" onClick={() => setRetry((n) => n + 1)}>Retry</button> : null}
             <a className="action-button" href="/store">
               Back to Store
             </a>
@@ -76,6 +79,7 @@ export function ProductPage() {
   const decreaseQuantity = () => setQuantity((current) => Math.max(1, current - 1));
   const increaseQuantity = () => setQuantity((current) => Math.min(10, current + 1));
   const handleAddToCart = () => {
+    if (product.status === "SOLD OUT") return;
     addItem(product, quantity);
     openCart();
   };
@@ -118,8 +122,9 @@ export function ProductPage() {
               type="button"
               aria-label={`Add ${product.title} to cart`}
               onClick={handleAddToCart}
+              disabled={product.status === "SOLD OUT"}
             >
-              Add to cart
+              {product.status === "SOLD OUT" ? "Sold out" : "Add to cart"}
             </button>
 
             <p className="product-ships-on">Ships on: {product.shipsOn}</p>
@@ -136,7 +141,6 @@ export function ProductPage() {
           </section>
         </div>
       </main>
-      {source === "fallback" ? <p className="api-feedback product-feedback">Product API is unavailable. Showing cached product data.</p> : null}
       <Footer />
       <CookieBanner />
     </div>
