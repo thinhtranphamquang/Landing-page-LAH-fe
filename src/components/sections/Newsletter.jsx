@@ -7,39 +7,39 @@ export function Newsletter() {
   const { fields, status, handleChange, handleSubmit } = useNewsletterForm();
 
   return (
-    <section id="newsletter" className="content-section">
-      <SectionHeading title="N E W S L E T T E R" />
+    <section id="newsletter" className="content-section newsletter-section" aria-label="Newsletter">
+      <SectionHeading title="NEWSLETTER" />
 
       <div className="newsletter-panel">
         <div className="newsletter-copy">
-          <p className="card-kicker">Global Newsletter</p>
-          <h3>Stay close to new releases, live announcements, and member updates.</h3>
+          <p className="newsletter-eyebrow">Lee Anh Huy, in your inbox</p>
+          <h3>Stay in<br />tune.</h3>
           <p className="generic-copy">
-            Sign up to receive LAH news by email. Confirm your email address to join.
-            You can unsubscribe at any time.
+            New music, latest stories and updates.<br />
+            A little closer to Lee Anh Huy.
           </p>
         </div>
 
-        <form className="newsletter-form" onSubmit={handleSubmit}>
+        <form className="newsletter-form" onSubmit={handleSubmit} aria-label="Sign up for the newsletter" aria-describedby="newsletter-consent" aria-busy={status.submitting}>
           <div className="field-grid">
             <label>
-              <span>First Name (名)</span>
-              <input name="firstName" type="text" maxLength={100} value={fields.firstName} onChange={handleChange} required />
+              <span>First name</span>
+              <input name="firstName" type="text" autoComplete="given-name" maxLength={100} value={fields.firstName} onChange={handleChange} required />
             </label>
             <label>
-              <span>Last Name (姓)</span>
-              <input name="lastName" type="text" maxLength={100} value={fields.lastName} onChange={handleChange} required />
+              <span>Last name</span>
+              <input name="lastName" type="text" autoComplete="family-name" maxLength={100} value={fields.lastName} onChange={handleChange} required />
             </label>
           </div>
 
           <label>
             <span>Email</span>
-            <input name="email" type="email" maxLength={254} value={fields.email} onChange={handleChange} required />
+            <input name="email" type="email" autoComplete="email" maxLength={254} value={fields.email} onChange={handleChange} required />
           </label>
 
           <label>
             <span>Country / Region</span>
-            <select name="country" value={fields.country} onChange={handleChange} required>
+            <select name="country" autoComplete="country-name" value={fields.country} onChange={handleChange} required>
               {countries.map((country) => (
                 <option key={country} value={country}>
                   {country}
@@ -48,16 +48,20 @@ export function Newsletter() {
             </select>
           </label>
 
-          <button className="action-button" type="submit" disabled={status.submitting}>
-            {status.submitting ? "Submitting..." : "Sign Up"}
+          <p id="newsletter-consent" className="newsletter-consent">
+            By signing up, you agree to receive LAH newsletters. Confirm your email
+            address to join. You can unsubscribe at any time.
+          </p>
+          <button className="action-button newsletter-submit" type="submit" disabled={status.submitting}>
+            <span>{status.submitting ? "Submitting…" : "Sign up"}</span>
+            <span aria-hidden="true">↗</span>
           </button>
-          <p className="generic-copy">By signing up, you agree to receive LAH newsletters after confirming your email.</p>
 
-          {status.submitted ? (
-            <p role="status" className={`form-status${status.error ? " is-error" : ""}`}>
-              {status.message}
-            </p>
-          ) : null}
+          <div className="newsletter-feedback" aria-live="polite" aria-atomic="true">
+            {status.submitted && !status.submitting ? (
+              <p className={`form-status${status.error ? " is-error" : ""}`}>{status.message}</p>
+            ) : null}
+          </div>
         </form>
       </div>
     </section>

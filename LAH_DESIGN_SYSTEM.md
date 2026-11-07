@@ -1,6 +1,18 @@
 # LAH Design System
 
-Last updated: 2026-06-21
+Last updated: 2026-11-07
+
+## Cập nhật redesign được duyệt — 07/11/2026
+
+Người dùng đã duyệt prototype Hero/NEWS: React/Vite, Raleway, logo LAH, ảnh/nội dung thật; tham khảo Fuji Kaze. Các quy tắc sau thay thế mô tả cũ tương ứng:
+
+- Fuji live thực tế dùng Akzidenz/DNP, không phải Raleway như nhận định nguồn cũ. LAH giữ Raleway hỗ trợ tiếng Việt; không tải font/ảnh/video Fuji vào app. Audit: `docs/research/fuji-reference-audit.md`.
+- Home có wrapper `landing-page`; `src/styles/landing.css` và `landing-secondary.css` nạp sau `global.css`. Store/Checkout/email action giữ layout riêng.
+- Desktop >900px: rail trái/phải, Hero100svh; section khác min-height100svh nhưng tăng theo nội dung. Snap480ms chỉ bật khi mọi section vừa viewport và không reduced motion; nếu nội dung dài thì cuộn native để đọc hết. Footer và nội dung scroll bên trong vẫn truy cập được.
+- Mobile <=900px: menu lime toàn màn hình, focus/Escape/đích điều hướng; scroll tự nhiên. NEWS xếp copy trên artwork, không cố giữ chiều cao nhỏ gây cắt dấu/nội dung.
+- NEWS giữ tối đa10 slide hỗn hợp, artwork contain, summary dài cuộn riêng. MUSIC dùng một release feature tại một thời điểm; không nhân đôi release chạy marquee; Prev/Next khi nhiều item, Load more theo API.
+- Logo LAH giữ nguyên. Hero có tên nhỏ và Explore. Newsletter dùng headline “Stay in tune.”, giữ consent/confirmation. Store không dựng sản phẩm giả; chỉ hai category thật. Landing footer có thông tin nghệ sĩ/copyright/back-to-top.
+- Không cam kết pixel-perfect: font, logo, ảnh LAH, số section, newsletter/store và cách cuộn khác nguồn có chủ đích.
 
 Tài liệu này tổng hợp các quy tắc UI/UX đã chốt cho hệ sinh thái LAH. Mục tiêu là giúp Public FE, Admin FE và Backend cùng nhìn về một ngôn ngữ sản phẩm thống nhất khi tiếp tục tách repo và mở rộng tính năng.
 

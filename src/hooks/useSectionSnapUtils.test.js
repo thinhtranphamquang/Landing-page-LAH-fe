@@ -163,8 +163,8 @@ test("treats section snap as settled only within a tight pixel tolerance", () =>
 });
 
 test("exports desktop threshold constants used by the hook", () => {
-  assert.equal(SECTION_SNAP_MIN_WIDTH, 900);
-  assert.equal(SECTION_SNAP_ANIMATION_MS, 50);
+  assert.equal(SECTION_SNAP_MIN_WIDTH, 901);
+  assert.equal(SECTION_SNAP_ANIMATION_MS, 480);
   assert.equal(SECTION_SNAP_RELEASE_DELAY_MS, 160);
-  assert.equal(SECTION_SNAP_LOCK_MS, 210);
+  assert.equal(SECTION_SNAP_LOCK_MS, 640);
 });

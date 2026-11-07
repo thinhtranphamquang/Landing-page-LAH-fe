@@ -11,15 +11,14 @@ export function CookieBanner() {
   return (
     <div className="cookie-banner" role="dialog" aria-live="polite" aria-label="Cookie preferences">
       <p>
-        We use cookies to improve the artist site experience and keep language, media, and store
-        preferences in sync.
+        This site stores preferences in your browser. Embedded videos may use cookies from YouTube.
       </p>
       <div className="cookie-actions">
         <button className="cookie-button is-primary" type="button" onClick={acceptCookies}>
-          承諾する
+          Got it
         </button>
         <button className="cookie-button" type="button" onClick={openChoices}>
-          Cookie Choices
+          Dismiss
         </button>
       </div>
     </div>

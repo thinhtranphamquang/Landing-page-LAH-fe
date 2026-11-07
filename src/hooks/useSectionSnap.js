@@ -71,7 +71,7 @@ export function useSectionSnap({ enabled = true } = {}) {
       shouldEnableSectionSnap({
         isDesktop: desktopQuery.matches,
         prefersReducedMotion: reducedMotionQuery.matches,
-      });
+      }) && getSectionElements(sectionIds).every(section => section.offsetHeight <= window.innerHeight + 2);
 
     const clearPendingSnap = () => {
       window.cancelAnimationFrame(animationFrameRef.current);
@@ -166,6 +166,11 @@ export function useSectionSnap({ enabled = true } = {}) {
     };
 
     const handleWheel = (event) => {
+      // Leave nested text panels and the footer reachable with normal scrolling.
+      if (event.target instanceof HTMLElement && event.target.closest(".news-hero-summary")) return;
+      const lastSection = getSectionElements(sectionIds).at(-1);
+      if (lastSection && window.scrollY >= lastSection.offsetTop - 2 && event.deltaY > 0) return;
+      if (lastSection && window.scrollY > lastSection.offsetTop + 2) return;
       const shouldCaptureWheel = shouldPreventNativeWheel({
         canSnap: canSnap(),
         hasOpenVideoModal: hasOpenVideoModal(),
@@ -230,11 +235,15 @@ export function useSectionSnap({ enabled = true } = {}) {
     };
 
     const handleKeyDown = (event) => {
-      if (!canSnap() || hasOpenVideoModal() || isEditableTarget(event.target) || isModalInteraction(event.target)) {
+      if (!canSnap() || hasOpenVideoModal() || isEditableTarget(event.target) || isModalInteraction(event.target) ||
+        (event.target instanceof HTMLElement && event.target.closest("a, button, .news-hero-summary"))) {
         return;
       }
 
       const intent = getKeyboardSectionIntent(event.key);
+
+      const lastSection = getSectionElements(sectionIds).at(-1);
+      if (event.key === "End" || (lastSection && window.scrollY >= lastSection.offsetTop - 2 && intent === 1)) return;
 
       if (!intent) {
         return;
@@ -268,6 +277,11 @@ export function useSectionSnap({ enabled = true } = {}) {
     return () => {
       document.documentElement.classList.remove("landing-section-snap");
       clearPendingSnap();
+      isAnimatingRef.current = false;
+      isScrollAnimationInProgressRef.current = false;
+      wheelDeltaAccumulatorRef.current = 0;
+      lastWheelEventAtRef.current = 0;
+      postSnapTailActiveRef.current = false;
       window.removeEventListener("wheel", handleWheel);
       window.removeEventListener("keydown", handleKeyDown);
     };

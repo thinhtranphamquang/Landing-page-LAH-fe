@@ -2,6 +2,14 @@
 
 Ghi nhận theo ngày Asia/Bangkok (UTC+7). Kết quả deployment được ghi riêng bên dưới.
 
+## 2026-11-07 — Redesign landing trên React/Vite
+
+- Người dùng duyệt hướng prototype: giữ Raleway, ảnh sân khấu và logo LAH; bố cục thoáng với nền lime hữu cơ, navigation cố định desktop và menu toàn màn hình mobile. Áp dụng quy trình clone-website vào React/Vite/CSS hiện có, không nhập framework hoặc tài sản Fuji Kaze.
+- Hero có tên nghệ sĩ và Explore; NEWS giữ carousel dùng CMS Published, ảnh dọc/ngang đầy đủ. MUSIC giới thiệu từng release với điều khiển có giới hạn, bỏ lặp bản sao cùng bài; Stream/MV/Shop tiếp tục độc lập.
+- VIDEO giữ preview muted và modal có tiếng; NEWSLETTER có typography/form mới, autofill và consent; STORE dùng hai category thật. Footer landing không còn language selector/legal links giả, social không hiện Apple Music khi chưa có URL. Cookie notice bỏ nhãn Japanese và không hứa mở preferences khi nút chỉ đóng notice.
+- CSS redesign tách riêng cho Home, giữ layout Store/Checkout/email action. Menu hỗ trợ focus/Escape; desktop cuộn 480ms, nhường cuộn tự nhiên cho trang có section cao, màn hình nhỏ, reduced motion và footer. Không sửa API/Auth/Admin/DB hoặc mở payment.
+- Bỏ 16 kiểm tra snapshot chuỗi CSS/markup của thiết kế cũ; giữ 37 kiểm tra hành vi/data. Bằng chứng browser và giới hạn trong `docs/LANDING_REDESIGN_2026-11-07.md`.
+
 ## 2026-11-07 — Tên website và tiêu đề trình duyệt
 
 - Theo vị trí trong ảnh Google đã được người dùng xác nhận: title/tiêu đề lớn đổi từ Artist Landing Page thành `Lee Anh Huy`; tên nhỏ phía trên URL là `Lee Anh Huy OFFICIAL SITE`, khai báo qua application-name, og:site_name và WebSite JSON-LD. Tab trình duyệt dùng title `Lee Anh Huy`.
