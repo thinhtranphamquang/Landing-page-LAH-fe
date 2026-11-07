@@ -1,7 +1,7 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { getFeaturedVideo } from "../../services/contentService";
-import { getYouTubeId, isDirectVideoUrl } from "../../utils/media";
-import { YouTubeEmbed } from "../elements/YouTubeEmbed";
+import { isDirectVideoUrl } from "../../utils/media";
+import { YouTubeBackground, VIDEO_PREVIEW_SECONDS } from "../elements/YouTubeBackground";
 import { VideoModal } from "../elements/VideoModal";
 
 function FeaturedVideo({ video }) {
@@ -17,7 +17,7 @@ function FeaturedVideo({ video }) {
   const [teaserFailed, setTeaserFailed] = useState(false);
   const previewActive = visible && pageVisible && !anyModalOpen && !modalOpen && !paused && (!reducedMotion || requested);
   const useTeaser = !teaserFailed && isDirectVideoUrl(video.teaserUrl);
-  const youtubeId = getYouTubeId(video.url);
+  const pauseUnavailableBackground = useCallback(() => setPaused(true), []);
 
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting && entry.intersectionRatio >= 0.5), { threshold: [0, 0.5] });
@@ -50,30 +50,24 @@ function FeaturedVideo({ video }) {
   }, [previewActive, useTeaser]);
 
   return <>
-    <header className="featured-video-heading">
-      <p>{video.label}</p>
-      <h2>{video.title}</h2>
-    </header>
-    <div ref={stageRef} className="featured-video-stage">
+    <div ref={stageRef} className="featured-video-background" aria-hidden="true">
+      {video.imageUrl && <img className="featured-video-poster" src={video.imageUrl} alt="" />}
       {previewActive ? useTeaser ? <video
-        ref={teaserRef} className="featured-video-media" muted loop playsInline controls
+        ref={teaserRef} className="featured-video-media" muted loop playsInline tabIndex={-1}
         poster={video.imageUrl || undefined} src={video.teaserUrl}
-        onError={() => setTeaserFailed(true)} aria-label={`${video.title} preview`}
-      /> : <YouTubeEmbed url={video.url} title={`${video.title} preview`} muted />
-        : video.imageUrl ? <img className="featured-video-media" src={video.imageUrl} alt={video.title} />
-          : <p className="video-poster-label">{video.title}</p>}
+        onTimeUpdate={event => { if (event.currentTarget.currentTime >= VIDEO_PREVIEW_SECONDS) event.currentTarget.currentTime = 0; }}
+        onError={() => setTeaserFailed(true)}
+      /> : <YouTubeBackground url={video.url} title={video.title} onUnavailable={pauseUnavailableBackground} /> : null}
     </div>
-    <div className="featured-video-footer">
-      <div className="featured-video-actions">
-        <button className="featured-video-play" type="button" aria-label={`Play ${video.title}`} onClick={() => setModalOpen(true)}>Play with sound ↗</button>
-        <button className="video-preview-toggle" type="button" onClick={() => {
-          if (previewActive) setPaused(true);
-          else { setPaused(false); setRequested(true); }
-        }}>{previewActive ? "Pause preview" : "Start preview"}</button>
-        {youtubeId && <a className="video-external-link" href={`https://www.youtube.com/watch?v=${youtubeId}`} target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>}
-      </div>
-      <p className="video-playback-hint">Preview starts muted. If it does not start, press Play.</p>
-    </div>
+    <header className="featured-video-heading">
+      <p>NEW VIDEO</p>
+      <h2>{video.title.trim()}</h2>
+      <button className="featured-video-play" type="button" aria-label={`Play full video: ${video.title.trim()}`} onClick={() => setModalOpen(true)}>Play</button>
+    </header>
+    <button className="video-background-toggle" type="button" onClick={() => {
+      if (previewActive) setPaused(true);
+      else { setPaused(false); setRequested(true); }
+    }}>{previewActive ? "Pause background" : "Start background"}</button>
     {modalOpen && <VideoModal url={video.url} title={video.title} onClose={() => setModalOpen(false)} />}
   </>;
 }

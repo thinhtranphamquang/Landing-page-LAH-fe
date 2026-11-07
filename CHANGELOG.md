@@ -4,6 +4,8 @@ Ghi nhận theo ngày Asia/Bangkok (UTC+7). Kết quả deployment được ghi 
 
 ## 2026-11-07 — Redesign landing trên React/Vite
 
+- Feedback tiếp theo: chuyển section nhanh hơn (240ms +80ms release), bỏ CSS smooth chồng lên RAF. VIDEO phủ nền toàn section, lặp15giây đầu tắt tiếng; NEW VIDEO/tên/Play đặt giữa, popup giữ bản đầy đủ có tiếng. Giữ Pause/Start, reduced motion/poster, offscreen/hidden/modal stop; View More/trang video để sau.
+
 - Người dùng duyệt hướng prototype: giữ Raleway, ảnh sân khấu và logo LAH; bố cục thoáng với nền lime hữu cơ, navigation cố định desktop và menu toàn màn hình mobile. Áp dụng quy trình clone-website vào React/Vite/CSS hiện có, không nhập framework hoặc tài sản Fuji Kaze.
 - Hero có tên nghệ sĩ và Explore; NEWS giữ carousel dùng CMS Published, ảnh dọc/ngang đầy đủ. MUSIC giới thiệu từng release với điều khiển có giới hạn, bỏ lặp bản sao cùng bài; Stream/MV/Shop tiếp tục độc lập.
 - VIDEO giữ preview muted và modal có tiếng; NEWSLETTER có typography/form mới, autofill và consent; STORE dùng hai category thật. Footer landing không còn language selector/legal links giả, social không hiện Apple Music khi chưa có URL. Cookie notice bỏ nhãn Japanese và không hứa mở preferences khi nút chỉ đóng notice.

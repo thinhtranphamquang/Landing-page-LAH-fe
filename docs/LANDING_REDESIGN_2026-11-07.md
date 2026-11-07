@@ -2,6 +2,18 @@
 
 User-approved React/Vite redesign, based on the [Fuji Kaze homepage](https://fujiikaze.com/) and the [clone-website workflow](https://github.com/JCodesMore/ai-website-cloner-template/blob/master/.agents/skills/clone-website/SKILL.md). The user reviewed the Hero/NEWS prototype and chose **“Giữ hướng hiện tại”** during implementation.
 
+## Follow-up: faster scroll and full-section video background
+
+The user subsequently requested faster scrolling and the reference screenshot's video treatment. This supersedes the 480ms/video-panel design described below:
+
+- Snap now240ms with80ms release delay (previous480+160). RAF uses instant scroll writes so global CSS smooth scrolling does not add a second animation to every step. A browser measurement reached the next section in212.6ms within2px tolerance.
+- VIDEO covers the entire section with the real video, a dark overlay, centered NEW VIDEO/title/Play. Background crops to cover; NEWS/MUSIC artwork remains contain. The default preview range is0–15seconds; no CMS metadata/content changed.
+- Direct teaser MP4/WebM is preferred and loops at15s or its earlier end. Otherwise a lazy [YouTube IFrame API](https://developers.google.com/youtube/iframe_api_reference) player controls the short muted preview. Iframe Referer is preserved. Play opens the existing full-video modal, with sound and without start/end bounds. Pause/Start background and poster fallback remain available; reduced motion starts static, and offscreen/hidden/modal stop background playback.
+- View More and a LAH video-list route are intentionally deferred as requested. No outbound Fuji navigation or placeholder button was added.
+- Build and37/37 unit tests passed.21/21 focused browser checks passed, including actual muted playback across a loop (14.53s→1.47s), modal separation/focus, reduced motion, Pause/offscreen and375/768/1440/1920 layouts. Evidence: `output/playwright/video-background-qa-result.txt`, `video-background-desktop.png`, `video-background-mobile.png`.
+- Additional6/6 browser checks passed: MP4 muted/no-controls and15s loop, broken teaser→YouTube, blocked API→poster/Play, retry after API recovery, and actual full modal playback with sound (`paused=false`, `muted=false`,2.44s). These teaser/network fixtures only existed in browser responses. Evidence: `output/playwright/video-background-fallback-result.txt`.
+- Browser preview uses the existing read-only local proxy. No Production content, DB, newsletter or hosting configuration changes.
+
 ## Scope and design
 
 - Baseline: `origin/release` at `9583bd2`, after identity PR13/main→release PR14. Branch: `codex/landing-redesign`.

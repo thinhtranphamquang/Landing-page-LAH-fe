@@ -102,7 +102,7 @@ export function useSectionSnap({ enabled = true } = {}) {
       const startTop = Math.round(window.scrollY);
 
       if (isSectionSnapSettled(startTop, targetTop)) {
-        window.scrollTo({ top: targetTop, left: window.scrollX, behavior: "auto" });
+        window.scrollTo({ top: targetTop, left: window.scrollX, behavior: "instant" });
         isAnimatingRef.current = false;
         isScrollAnimationInProgressRef.current = false;
         wheelDeltaAccumulatorRef.current = 0;
@@ -120,14 +120,15 @@ export function useSectionSnap({ enabled = true } = {}) {
         const progress = Math.min((now - startedAt) / SECTION_SNAP_ANIMATION_MS, 1);
         const nextTop = getSectionSnapScrollPosition(startTop, targetTop, progress);
 
-        window.scrollTo({ top: nextTop, left: window.scrollX, behavior: "auto" });
+        // This RAF already eases movement; do not apply CSS smooth scrolling again.
+        window.scrollTo({ top: nextTop, left: window.scrollX, behavior: "instant" });
 
         if (progress < 1) {
           animationFrameRef.current = window.requestAnimationFrame(step);
           return;
         }
 
-        window.scrollTo({ top: targetTop, left: window.scrollX, behavior: "auto" });
+        window.scrollTo({ top: targetTop, left: window.scrollX, behavior: "instant" });
         isScrollAnimationInProgressRef.current = false;
         window.clearTimeout(fallbackTimerRef.current);
         markSnapComplete();
@@ -138,7 +139,7 @@ export function useSectionSnap({ enabled = true } = {}) {
       window.clearTimeout(fallbackTimerRef.current);
       fallbackTimerRef.current = window.setTimeout(() => {
         window.cancelAnimationFrame(animationFrameRef.current);
-        window.scrollTo({ top: targetTop, left: window.scrollX, behavior: "auto" });
+        window.scrollTo({ top: targetTop, left: window.scrollX, behavior: "instant" });
         isScrollAnimationInProgressRef.current = false;
         markSnapComplete();
       }, SECTION_SNAP_LOCK_MS);

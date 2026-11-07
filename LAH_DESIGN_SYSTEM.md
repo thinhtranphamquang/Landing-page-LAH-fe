@@ -4,6 +4,8 @@ Last updated: 2026-11-07
 
 ## Cập nhật redesign được duyệt — 07/11/2026
 
+**Điều chỉnh theo feedback tiếp theo:** snap giảm480→240ms, release delay160→80ms; từng frame dùng scroll instant vì RAF đã easing, tránh CSS smooth chồng animation. VIDEO là background full-section, muted loop0–15s (teaser MP4/WebM nếu có, YouTube IFrame API khi không có/clip lỗi), lớp tối và NEW VIDEO/title/Play ở giữa. Play mở modal full video từ đầu, không giới hạn15s. Có Pause/Start background, poster khi reduced motion/lỗi, dừng khi offscreen/hidden/modal. View More/trang danh sách video để sau, không link sang Fuji.
+
 Người dùng đã duyệt prototype Hero/NEWS: React/Vite, Raleway, logo LAH, ảnh/nội dung thật; tham khảo Fuji Kaze. Các quy tắc sau thay thế mô tả cũ tương ứng:
 
 - Fuji live thực tế dùng Akzidenz/DNP, không phải Raleway như nhận định nguồn cũ. LAH giữ Raleway hỗ trợ tiếng Việt; không tải font/ảnh/video Fuji vào app. Audit: `docs/research/fuji-reference-audit.md`.
