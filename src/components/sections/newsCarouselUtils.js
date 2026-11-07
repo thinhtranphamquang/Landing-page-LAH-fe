@@ -1,3 +1,5 @@
+import { getYouTubeId } from "../../utils/media.js";
+
 export const MAX_NEWS_SLIDES = 10;
 
 function toNewsSlide(item) {
@@ -62,13 +64,10 @@ export function getNewsSlideActionKinds(slide) {
   return slide.viewMoreUrl ? ["viewMore"] : [];
 }
 
-export function getYouTubeEmbedUrl(url) {
-  if (!url) {
-    return "";
-  }
-
-  const parsedUrl = new URL(url, "https://www.youtube.com");
-  const videoId = parsedUrl.searchParams.get("v") || parsedUrl.pathname.split("/").filter(Boolean).pop();
-
-  return `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1`;
+export function getYouTubeEmbedUrl(url, { muted = false, origin = "" } = {}) {
+  const videoId = getYouTubeId(url);
+  if (!videoId) return "";
+  const params = new URLSearchParams({ autoplay: "1", rel: "0", playsinline: "1", mute: muted ? "1" : "0" });
+  if (origin) params.set("origin", origin);
+  return `https://www.youtube.com/embed/${videoId}?${params}`;
 }

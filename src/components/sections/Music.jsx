@@ -95,9 +95,13 @@ export function Music() {
                     <div className="card-copy">
                       <p className="card-kicker">{item.type}</p>
                       <h3>{item.title}</h3>
+                      {item.platform ? <p>Listen on {item.platform}</p> : null}
                     </div>
                   </a>
-                  {item.shopUrl ? <a className="inline-link" href={item.shopUrl}>Shop</a> : null}
+                  <div className="music-card-actions">
+                    {item.youtubeUrl ? <a className="inline-link" href={item.youtubeUrl} target="_blank" rel="noopener noreferrer">View More ↗</a> : null}
+                    {item.shopUrl ? <a className="inline-link" href={item.shopUrl}>Shop</a> : null}
+                  </div>
                 </article>
               ))}
             </div>

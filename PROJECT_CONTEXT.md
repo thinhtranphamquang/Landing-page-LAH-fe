@@ -1,5 +1,7 @@
 > Cập nhật 06/11/2026: trạng thái mới nhất nằm trong root AGENTS + handoff mục 25–28 và STORE_API.md. Các mục dưới là lịch sử thiết kế/baseline. Hiện dùng VITE_API_URL; CMS có Nháp/Xuất bản và ảnh Supabase Storage; newsletter lưu DB, có email xác nhận Resend và trang xác nhận/hủy đăng ký (link local, chưa campaign). Store dùng VND + digital/physical. Checkout mới chỉ review giá server, chưa thanh toán/gửi PDF. Admin nằm ở repo riêng.
 
+> Cập nhật 07/11/2026: root handoff mục 36 ghi bản sửa NEWS/MUSIC/VIDEO và YouTube 153; mục 37 ghi trạng thái commit/push/PR theo yêu cầu người dùng. Cả ba repo dùng `codex/fix-cms-landing-media`; cần release backend trước Admin mới. Production email đã được kiểm chứng ở handoff 32; mô tả link local trong ghi chú 06/11 phía trên là lịch sử. Music có `youtubeUrl` riêng cho View More; không suy ra MV từ `streamUrl`. VIDEO preview theo vùng xem, giữ tỷ lệ ảnh/video; xem mục 14 trong LAH_DESIGN_SYSTEM.md.
+
 # LAH Frontend Project Context
 
 File này dùng để nạp lại context khi mở một hộp thoại Codex mới cho dự án LAH. Khi bắt đầu chat mới, yêu cầu Codex đọc file này trước khi sửa code.
