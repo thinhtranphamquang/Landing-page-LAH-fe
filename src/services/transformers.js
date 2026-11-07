@@ -99,7 +99,8 @@ export function transformMusicItem(item) {
     imageUrl: item.image_url ?? item.imageUrl ?? "",
     streamUrl: item.stream_url ?? item.streamUrl ?? item.url ?? "",
     shopUrl: item.shop_url ?? item.shopUrl ?? "",
-    platform: item.platform ?? "Digital / Shop",
+    youtubeUrl: item.youtube_url ?? item.youtubeUrl ?? "",
+    platform: item.platform ?? "",
   };
 }
 

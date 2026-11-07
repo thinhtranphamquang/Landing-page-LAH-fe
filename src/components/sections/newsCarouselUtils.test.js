@@ -85,11 +85,11 @@ test("returns zero index when carousel is empty", () => {
 test("builds YouTube embed URLs from watch and short links", () => {
   assert.equal(
     getYouTubeEmbedUrl("https://www.youtube.com/watch?v=SCTmhN9FW-M"),
-    "https://www.youtube.com/embed/SCTmhN9FW-M?autoplay=1&rel=0&modestbranding=1",
+    "https://www.youtube.com/embed/SCTmhN9FW-M?autoplay=1&rel=0&playsinline=1&mute=0",
   );
   assert.equal(
     getYouTubeEmbedUrl("https://youtu.be/SCTmhN9FW-M?si=abc"),
-    "https://www.youtube.com/embed/SCTmhN9FW-M?autoplay=1&rel=0&modestbranding=1",
+    "https://www.youtube.com/embed/SCTmhN9FW-M?autoplay=1&rel=0&playsinline=1&mute=0",
   );
 });
 
@@ -114,4 +114,15 @@ test("uses type-specific actions for music slides", () => {
     }),
     ["stream", "shop", "viewMore"],
   );
+});
+
+test("embedded video accepts only specific YouTube videos and configures silent inline preview", () => {
+  for (const url of ["", "broken", "https://evil.example/watch?v=SCTmhN9FW-M", "https://youtube.com/", "javascript:alert(1)", "https://youtube.com.evil.test/watch?v=SCTmhN9FW-M"]) assert.equal(getYouTubeEmbedUrl(url), "");
+  for (const url of ["https://youtube.com/shorts/SCTmhN9FW-M", "https://youtube.com/live/SCTmhN9FW-M", "https://www.youtube-nocookie.com/embed/SCTmhN9FW-M"]) {
+    const embed = new URL(getYouTubeEmbedUrl(url, { muted: true, origin: "https://www.leeanhhuy.com" }));
+    assert.equal(embed.pathname, "/embed/SCTmhN9FW-M");
+    assert.equal(embed.searchParams.get("mute"), "1");
+    assert.equal(embed.searchParams.get("playsinline"), "1");
+    assert.equal(embed.searchParams.get("origin"), "https://www.leeanhhuy.com");
+  }
 });
