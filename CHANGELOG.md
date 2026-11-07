@@ -2,6 +2,15 @@
 
 Ghi nhận theo ngày Asia/Bangkok (UTC+7). Kết quả deployment được ghi riêng bên dưới.
 
+## 2026-11-07 — Ảnh NEWS, link âm nhạc và phát video
+
+- NEWS hiển thị ảnh từ CMS; ảnh ngang/dọc giữ tỷ lệ, bài không ảnh vẫn dùng bố cục chữ. Điều chỉnh carousel desktop/mobile theo nội dung thật, giữ Raleway và màu LAH; tham khảo bố cục Fuji Kaze, không sao chép tài sản.
+- Âm nhạc tách Stream (`streamUrl`), View More (`youtubeUrl`) và Shop tùy chọn; hiển thị tên nền tảng. Không dùng link Stream thay cho MV khi chưa nhập `youtubeUrl`.
+- VIDEO tự phát YouTube tắt tiếng khi vào vùng xem nếu không có clip MP4/WebM riêng; clip lỗi chuyển sang YouTube. Dừng preview khi rời vùng xem, ẩn tab hoặc mở modal; tôn trọng reduced motion và có điều khiển thủ công. Preview bắt đầu lại khi quay lại vùng xem.
+- VIDEO và NEWS dùng chung modal có focus/Escape/đường dẫn YouTube dự phòng. Iframe gửi origin qua `strict-origin-when-cross-origin`, sửa nguyên nhân thiếu Referer gây lỗi 153; giữ chính sách no-referrer toàn trang cho newsletter.
+- Kiểm chứng local: 53/53 tests + build; Chromium 375/768/1024/1440 px, ảnh đầy đủ, link độc lập, YouTube thật phát muted, MP4 local, offscreen pause, reduced motion, lỗi API/Retry và modal. Chưa kiểm tra thiết bị iOS/Android thật hoặc triển khai Production.
+- Release backend hỗ trợ `youtubeUrl` trước Admin mới; không tự sửa link nội dung Production. Xem root handoff mục 36.
+
 ## 2026-11-06 — Sửa cấu hình Vercel production
 
 - Thêm SPA rewrite cho deep links Store và newsletter; giữ nguyên thiết kế.

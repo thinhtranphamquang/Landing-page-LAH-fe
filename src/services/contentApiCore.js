@@ -28,7 +28,7 @@ export function createContentApi(client) {
     if (failed) return { items: [], source: "error", error: failed.error };
     const items = results.flatMap((result, index) => result.items.map(item => ({
       ...item, id: `${["news", "music", "video"][index]}-${item.id}`, type: ["NEWS", "MUSIC", "VIDEO"][index],
-      viewMoreUrl: index === 1 ? item.streamUrl : item.url,
+      viewMoreUrl: index === 1 ? item.youtubeUrl : item.url,
       videoUrl: index === 2 ? item.url : undefined,
     }))).sort((a, b) => String(b.date || "").localeCompare(String(a.date || ""))).slice(0, 10);
     return { items, source: "api", error: null };

@@ -7,7 +7,7 @@ const html = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
 
 function getRule(selector) {
   const escapedSelector = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const match = css.match(new RegExp(`${escapedSelector}\\s*\\{(?<body>[^}]*)\\}`));
+  const match = css.match(new RegExp(`(?:^|\n)${escapedSelector}\\s*\\{(?<body>[^}]*)\\}`));
 
   assert.ok(match, `Expected ${selector} rule to exist`);
 
@@ -134,8 +134,8 @@ test("news carousel music headlines preserve Vietnamese diacritics", () => {
 
   assert.match(headlineRule, /font-family:\s*"Raleway",\s*sans-serif/);
   assert.match(headlineRule, /line-height:\s*1\.14/);
-  assert.match(headlineRule, /font-size:\s*clamp\(2\.2rem,\s*4\.8vw,\s*4\.7rem\)/);
-  assert.match(musicSlideRule, /gap:\s*clamp\(4rem,\s*7vw,\s*8rem\)/);
+  assert.match(headlineRule, /font-size:\s*clamp\(2rem,\s*3\.2vw,\s*3\.2rem\)/);
+  assert.match(musicSlideRule, /gap:\s*clamp\(1\.5rem,\s*4vw,\s*4rem\)/);
   assert.doesNotMatch(headlineRule, /display:\s*-webkit-box/);
   assert.doesNotMatch(headlineRule, /overflow:\s*hidden/);
   assert.doesNotMatch(headlineRule, /-webkit-line-clamp/);

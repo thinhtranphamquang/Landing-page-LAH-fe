@@ -4,8 +4,8 @@ import {
   getNewsSlideActionKinds,
   getNextNewsSlideIndex,
   getPreviousNewsSlideIndex,
-  getYouTubeEmbedUrl,
 } from "./newsCarouselUtils";
+import { VideoModal } from "../elements/VideoModal";
 
 function isExternalUrl(url) {
   return /^https?:\/\//.test(url);
@@ -61,6 +61,7 @@ function MusicSlide({ slide }) {
         <h3>{slide.title}</h3>
         {slide.subtitle ? <p className="news-hero-subtitle">{slide.subtitle}</p> : null}
         {slide.date ? <p className="news-hero-date">{slide.date}</p> : null}
+        {slide.platform ? <p className="news-hero-platform">Listen on {slide.platform}</p> : null}
         <SlideActions slide={slide} />
       </div>
       {slide.imageUrl ? (
@@ -74,7 +75,7 @@ function MusicSlide({ slide }) {
 
 function TextNewsSlide({ slide }) {
   return (
-    <article className="news-hero-slide news-hero-slide-news">
+    <article className={`news-hero-slide news-hero-slide-news${slide.imageUrl ? " news-hero-slide-illustrated" : ""}`}>
       <div className="news-hero-news-copy">
         {slide.viewMoreUrl ? (
           <a className="news-hero-news-link" href={slide.viewMoreUrl} {...getLinkProps(slide.viewMoreUrl)}>
@@ -86,9 +87,14 @@ function TextNewsSlide({ slide }) {
           </p>
         )}
         {slide.date ? <p className="news-hero-date">{slide.date}</p> : null}
-        {slide.summary ? <p>{slide.summary}</p> : null}
+        {slide.summary ? <p className="news-hero-summary" tabIndex={0}>{slide.summary}</p> : null}
         <SlideActions slide={slide} />
       </div>
+      {slide.imageUrl ? (
+        <div className="news-hero-artwork news-hero-article-image">
+          <img src={slide.imageUrl} alt={slide.title} loading="lazy" />
+        </div>
+      ) : null}
     </article>
   );
 }
@@ -115,7 +121,6 @@ export function News() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [activeVideo, setActiveVideo] = useState(null);
   const activeSlide = slides[activeIndex];
-  const activeVideoEmbedUrl = activeVideo ? getYouTubeEmbedUrl(activeVideo.videoUrl) : "";
 
   useEffect(() => {
     let isMounted = true;
@@ -140,30 +145,6 @@ export function News() {
   const goToNext = () => {
     setActiveIndex((index) => getNextNewsSlideIndex(index, slides.length));
   };
-
-  useEffect(() => {
-    document.body.style.overflow = activeVideo ? "hidden" : "";
-
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [activeVideo]);
-
-  useEffect(() => {
-    if (!activeVideo) {
-      return undefined;
-    }
-
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        setActiveVideo(null);
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [activeVideo]);
 
   if (!activeSlide) {
     return <section id="news" className="content-section news-carousel-section" aria-label="News"><div className="api-feedback" role={source === "error" ? "alert" : "status"}>{source === "loading" ? "Loading news…" : source === "error" ? "Unable to load news." : "No published news yet."}{source === "error" && <button onClick={() => setRetry(n => n + 1)}>Retry</button>}</div></section>;
@@ -218,28 +199,7 @@ export function News() {
         </div>
       ) : null}
 
-      {activeVideo ? (
-        <div
-          className="video-modal"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${activeVideo.title} full video`}
-          onMouseDown={() => setActiveVideo(null)}
-        >
-          <button className="video-modal-close" type="button" aria-label="Close video" onClick={() => setActiveVideo(null)}>
-            X
-          </button>
-
-          <div className="video-modal-frame" onMouseDown={(event) => event.stopPropagation()}>
-            <iframe
-              src={activeVideoEmbedUrl}
-              title={activeVideo.title}
-              allow="autoplay; encrypted-media; picture-in-picture"
-              allowFullScreen
-            />
-          </div>
-        </div>
-      ) : null}
+      {activeVideo ? <VideoModal url={activeVideo.videoUrl} title={activeVideo.title} onClose={() => setActiveVideo(null)} /> : null}
     </section>
   );
 }
