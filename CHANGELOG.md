@@ -2,6 +2,12 @@
 
 Ghi nhận theo ngày Asia/Bangkok (UTC+7). Kết quả deployment được ghi riêng bên dưới.
 
+## 2026-11-07 — Tên website và tiêu đề trình duyệt
+
+- Theo vị trí trong ảnh Google đã được người dùng xác nhận: title/tiêu đề lớn đổi từ Artist Landing Page thành `Lee Anh Huy`; tên nhỏ phía trên URL là `Lee Anh Huy OFFICIAL SITE`, khai báo qua application-name, og:site_name và WebSite JSON-LD. Tab trình duyệt dùng title `Lee Anh Huy`.
+- Thêm mô tả ngắn và metadata chia sẻ thống nhất. Giữ nguyên logo/favicon hiện tại, giao diện và các luồng CMS/media/newsletter/store.
+- Google tự chọn site name/title link và cần crawl lại sau khi release; cập nhật metadata không đổi kết quả tìm kiếm tức thì hoặc bảo đảm cách Google trình bày.
+
 ## 2026-11-07 — Ảnh NEWS, link âm nhạc và phát video
 
 - NEWS hiển thị ảnh từ CMS; ảnh ngang/dọc giữ tỷ lệ, bài không ảnh vẫn dùng bố cục chữ. Điều chỉnh carousel desktop/mobile theo nội dung thật, giữ Raleway và màu LAH; tham khảo bố cục Fuji Kaze, không sao chép tài sản.
