@@ -1,0 +1,335 @@
+/* Landing-only Newsletter and Store. Commerce and email action pages keep their styles. */
+.landing-page #newsletter.content-section {
+  left: auto;
+  width: 100%;
+  height: auto;
+  min-height: 100svh;
+  padding: clamp(4rem, 7svh, 6rem) clamp(80px, 7vw, 130px) clamp(3rem, 6svh, 5rem) clamp(190px, 15vw, 260px);
+  gap: clamp(2rem, 5svh, 4rem);
+  align-content: center;
+  background: #f2f2f2;
+  color: #202020;
+}
+
+.landing-page #newsletter .section-heading {
+  position: static;
+  margin: 0;
+  justify-self: center;
+  transform: none;
+}
+
+.landing-page #newsletter .section-heading h2 {
+  font-size: clamp(1.25rem, 1.8vw, 1.75rem);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.landing-page .newsletter-panel {
+  width: min(100%, 1120px);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: clamp(2rem, 6vw, 6rem);
+  border: 0;
+  background: transparent;
+}
+
+.landing-page .newsletter-copy {
+  min-width: 0;
+  display: grid;
+  justify-items: start;
+  gap: 1.5rem;
+}
+
+.landing-page .newsletter-eyebrow,
+.landing-page .store-eyebrow {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.landing-page .newsletter-copy h3 {
+  margin: 0;
+  font-size: clamp(3.5rem, 6.6vw, 7.5rem);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.065em;
+  text-transform: none;
+}
+
+.landing-page .newsletter-copy .generic-copy {
+  max-width: 26rem;
+  margin: 0.75rem 0 0;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: #535353;
+}
+
+.landing-page .newsletter-form {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: 1.5rem;
+}
+
+.landing-page .newsletter-form .field-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.landing-page .newsletter-form label {
+  min-width: 0;
+  gap: 0.25rem;
+}
+
+.landing-page .newsletter-form label > span {
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #202020;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.landing-page .newsletter-form input,
+.landing-page .newsletter-form select {
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.5rem 0;
+  border: 0;
+  border-bottom: 1px solid #808080;
+  background: transparent;
+  color: #202020;
+  font-size: 1rem;
+  line-height: 1.5;
+  transition: border-color 160ms ease;
+}
+
+.landing-page .newsletter-form input:focus-visible,
+.landing-page .newsletter-form select:focus-visible {
+  border-bottom-color: #202020;
+  outline: 2px solid #202020;
+  outline-offset: 4px;
+}
+
+.landing-page .newsletter-consent {
+  margin: 0;
+  max-width: 36rem;
+  color: #535353;
+  font-size: 0.75rem;
+  line-height: 1.65;
+}
+
+.landing-page .newsletter-submit {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.8rem 1.5rem;
+  border: 1px solid #202020;
+  border-radius: 999px;
+  background: #202020;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+}
+
+.landing-page .newsletter-submit:hover:not(:disabled) {
+  background: transparent;
+  color: #202020;
+  transform: none;
+}
+
+.landing-page .newsletter-submit:focus-visible,
+.landing-page .store-pill:focus-visible {
+  outline: 2px solid #202020;
+  outline-offset: 5px;
+}
+
+.landing-page .newsletter-submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.landing-page .newsletter-feedback {
+  min-height: 1.5rem;
+  margin-top: -0.5rem;
+}
+
+.landing-page .newsletter-feedback .form-status {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.landing-page #store.content-section {
+  position: relative;
+  left: auto;
+  width: 100%;
+  height: auto;
+  min-height: 100svh;
+  padding: 5rem clamp(80px, 7vw, 130px) 5rem clamp(190px, 15vw, 260px);
+  display: grid;
+  align-content: center;
+  isolation: isolate;
+  overflow: hidden;
+  background: #f2f2f2;
+  color: #202020;
+}
+
+.landing-page #store::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 145%;
+  height: 125%;
+  left: -22%;
+  top: 5%;
+  border-radius: 48% 44% 0 0 / 32% 37% 0 0;
+  background: #e4ff9c;
+  transform: rotate(-7deg);
+  pointer-events: none;
+}
+
+.landing-page .store-stage {
+  position: relative;
+  min-height: 0;
+  height: auto;
+  padding: clamp(3rem, 9svh, 7rem) 0;
+  overflow: visible;
+  background: transparent;
+}
+
+.landing-page .store-centerpiece {
+  width: 100%;
+  gap: clamp(2rem, 4svh, 3rem);
+}
+
+.landing-page .store-centerpiece h2 {
+  margin: 0;
+  font-family: "Raleway", sans-serif;
+  font-size: clamp(5rem, 14.5vw, 15rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.065em;
+  color: #202020;
+}
+
+.landing-page .store-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  width: 100%;
+  gap: 1rem;
+}
+
+.landing-page .store-pill {
+  display: flex;
+  justify-content: space-between;
+  gap: 3.5rem;
+  min-width: 11rem;
+  min-height: 3.25rem;
+  padding: 0.8rem 1.5rem;
+  border: 1px solid #202020;
+  color: #202020;
+  background: transparent;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.landing-page .store-pill:hover {
+  color: #fff;
+  background: #202020;
+  transform: none;
+}
+
+@media (max-width: 1100px) and (min-width: 901px) {
+  .landing-page .newsletter-panel {
+    gap: 2rem;
+  }
+
+  .landing-page .newsletter-form .field-grid {
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .landing-page #newsletter.content-section {
+    min-height: 100svh;
+    padding: 6rem 1.5rem 4rem;
+    gap: 3rem;
+  }
+
+  .landing-page .newsletter-panel {
+    max-width: 34rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3rem;
+  }
+
+  .landing-page .newsletter-copy {
+    gap: 1rem;
+  }
+
+  .landing-page .newsletter-copy h3 {
+    font-size: clamp(4rem, 14vw, 6rem);
+  }
+
+  .landing-page .newsletter-copy .generic-copy {
+    margin-top: 0.25rem;
+  }
+
+  .landing-page #store.content-section {
+    min-height: 85svh;
+    padding: 6rem 1.5rem 4rem;
+  }
+
+  .landing-page #store::before {
+    width: 190%;
+    left: -45%;
+    top: 6%;
+    border-radius: 48% 44% 0 0 / 22% 30% 0 0;
+  }
+
+  .landing-page .store-stage {
+    padding: 3rem 0;
+  }
+
+  .landing-page .store-centerpiece h2 {
+    font-size: clamp(4.75rem, 19vw, 9rem);
+  }
+
+  .landing-page .store-actions {
+    width: min(100%, 24rem);
+    flex-wrap: nowrap;
+    gap: 0.75rem;
+  }
+
+  .landing-page .store-pill {
+    flex: 1;
+    min-width: 0;
+    gap: 1rem;
+    padding: 0.8rem 1.15rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-page .newsletter-form input,
+  .landing-page .newsletter-form select,
+  .landing-page .newsletter-submit,
+  .landing-page .store-pill {
+    transition: none;
+  }
+}

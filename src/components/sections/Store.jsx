@@ -3,27 +3,24 @@ import { storeItems } from "../../utils";
 
 export function Store() {
   return (
-    <section id="store" className="content-section">
+    <section id="store" className="content-section landing-store-section" aria-labelledby="landing-store-heading">
       <div className="store-stage">
-        <div className="store-backdrop" aria-hidden="true">
-          <div className="store-disc" />
-          <div className="store-package" />
-        </div>
         <div className="store-centerpiece">
-          <h2>STORE</h2>
-          <div className="store-actions" role="list" aria-label="Store categories">
+          <p className="store-eyebrow">Lee Anh Huy Official</p>
+          <h2 id="landing-store-heading">STORE</h2>
+          <nav className="store-actions" aria-label="Store categories">
             {storeItems.map((item) => (
               <a
                 key={item.title}
                 className="store-pill"
                 href={`/store?category=${item.title.toLowerCase()}`}
-                role="listitem"
                 aria-label={`Open ${item.title}`}
               >
                 <span>{item.title}</span>
+                <span aria-hidden="true">↗</span>
               </a>
             ))}
-          </div>
+          </nav>
         </div>
       </div>
     </section>

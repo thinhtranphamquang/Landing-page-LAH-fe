@@ -152,7 +152,7 @@ export function News() {
 
   return (
     <section id="news" className="content-section news-carousel-section" aria-label="News">
-      <div className="news-carousel-label">{activeSlide.type}</div>
+      <div className="news-carousel-topline"><h2 className="news-carousel-label">{activeSlide.type}</h2><span>Latest updates</span></div>
 
       <div className="news-carousel-frame" data-slide-type={activeSlide.type.toLowerCase()}>
         {slides.length > 1 ? (
@@ -166,7 +166,7 @@ export function News() {
           </button>
         ) : null}
 
-        <div key={activeSlide.id} className="news-carousel-transition">
+        <div key={activeSlide.id} className="news-carousel-transition" aria-live="polite" aria-atomic="true">
           {activeSlide.type === "MUSIC" ? <MusicSlide slide={activeSlide} /> : null}
           {activeSlide.type === "NEWS" ? <TextNewsSlide slide={activeSlide} /> : null}
           {activeSlide.type === "VIDEO" ? <VideoSlide slide={activeSlide} onPlay={() => setActiveVideo(activeSlide)} /> : null}

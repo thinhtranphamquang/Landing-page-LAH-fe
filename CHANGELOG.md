@@ -2,6 +2,35 @@
 
 Ghi nhận theo ngày Asia/Bangkok (UTC+7). Kết quả deployment được ghi riêng bên dưới.
 
+## 2026-11-08 — Chuẩn bị cập nhật PR landing và video loop
+
+- Người dùng đã duyệt thử local và yêu cầu commit/push/PR. Cập nhật PR landing hiện có trên `codex/landing-redesign`, bao gồm feedback Hero gọn, nền MP4/WebM sạch UI YouTube và hai mốc loop do Admin quản lý.
+- Build + 39/39 tests; browser 13/13 luồng Admin→DB→landing và 5/5 upload edge đã đạt với PostgreSQL local/Auth-Storage giả lập. Không đổi runtime sau kiểm thử ở lượt đóng gói này.
+- Release theo thứ tự bucket/migrations + backend, Admin, rồi FE main→release. Không gắn clip QA vào CMS Production; khi chưa cấu hình teaser thật, VIDEO dùng poster và Play YouTube.
+
+## Chưa phát hành — 2026-11-07 — Đoạn lặp do Admin chọn
+
+- Đọc `teaserStartSeconds`/`teaserEndSeconds` từ CMS và resolve video upload sang API origin. Nền bắt đầu đúng mốc, seek về đầu đoạn khi tới mốc cuối; kiểm tra phạm vi theo duration thực tế, không lóe frame đầu trước khi seek.
+- Bản ghi cũ chưa có hai mốc dùng15giây đầu. Giữ Play mở fullYouTube, poster khi lỗi/reduced motion, offscreen/hidden/modal stop, không Pause nền hoặc YouTube background.
+- Tích hợp thuộc bản sửa local ba repo; chưa commit, push, tạo/cập nhật PR hoặc deploy.
+
+## Chưa phát hành — 2026-11-07 — Hero gọn và nền video không có YouTube UI
+
+- Bỏ tên/OFFICIAL SITE/Explore ở Hero theo xác nhận người dùng; giữ logo LAH, ảnh và H1 cho trình đọc màn hình. Metadata tìm kiếm không đổi.
+- VIDEO chỉ phát clip MP4/WebM trong teaserUrl, muted/loop toàn bộ file và không controls/Pause. YouTube chỉ mở trong modal khi bấm Play. Bỏ background iframe/API loader, không còn tự chuyển sang YouTube nếu clip thiếu/hỏng; dùng poster và giữ Play.
+- Độ dài và đoạn lặp do file clip quyết định, không còn giới hạn cứng15giây. Giữ reduced motion và offscreen/hidden/modal stop. Clip demo local cắt00:05–00:20 từ asset có sẵn, không ghi nội dung CMS thật hoặc thêm fallback mẫu vào ứng dụng.
+- Theo yêu cầu mới: chỉ sửa local; chưa commit/push/cập nhật PR hoặc deploy đợt này.
+
+## 2026-11-07 — Redesign landing trên React/Vite
+
+- Feedback tiếp theo: chuyển section nhanh hơn (240ms +80ms release), bỏ CSS smooth chồng lên RAF. VIDEO phủ nền toàn section, lặp15giây đầu tắt tiếng; NEW VIDEO/tên/Play đặt giữa, popup giữ bản đầy đủ có tiếng. Giữ Pause/Start, reduced motion/poster, offscreen/hidden/modal stop; View More/trang video để sau.
+
+- Người dùng duyệt hướng prototype: giữ Raleway, ảnh sân khấu và logo LAH; bố cục thoáng với nền lime hữu cơ, navigation cố định desktop và menu toàn màn hình mobile. Áp dụng quy trình clone-website vào React/Vite/CSS hiện có, không nhập framework hoặc tài sản Fuji Kaze.
+- Hero có tên nghệ sĩ và Explore; NEWS giữ carousel dùng CMS Published, ảnh dọc/ngang đầy đủ. MUSIC giới thiệu từng release với điều khiển có giới hạn, bỏ lặp bản sao cùng bài; Stream/MV/Shop tiếp tục độc lập.
+- VIDEO giữ preview muted và modal có tiếng; NEWSLETTER có typography/form mới, autofill và consent; STORE dùng hai category thật. Footer landing không còn language selector/legal links giả, social không hiện Apple Music khi chưa có URL. Cookie notice bỏ nhãn Japanese và không hứa mở preferences khi nút chỉ đóng notice.
+- CSS redesign tách riêng cho Home, giữ layout Store/Checkout/email action. Menu hỗ trợ focus/Escape; desktop cuộn 480ms, nhường cuộn tự nhiên cho trang có section cao, màn hình nhỏ, reduced motion và footer. Không sửa API/Auth/Admin/DB hoặc mở payment.
+- Bỏ 16 kiểm tra snapshot chuỗi CSS/markup của thiết kế cũ; giữ 37 kiểm tra hành vi/data. Bằng chứng browser và giới hạn trong `docs/LANDING_REDESIGN_2026-11-07.md`.
+
 ## 2026-11-07 — Tên website và tiêu đề trình duyệt
 
 - Theo vị trí trong ảnh Google đã được người dùng xác nhận: title/tiêu đề lớn đổi từ Artist Landing Page thành `Lee Anh Huy`; tên nhỏ phía trên URL là `Lee Anh Huy OFFICIAL SITE`, khai báo qua application-name, og:site_name và WebSite JSON-LD. Tab trình duyệt dùng title `Lee Anh Huy`.
