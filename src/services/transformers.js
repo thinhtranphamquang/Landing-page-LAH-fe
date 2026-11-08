@@ -111,6 +111,8 @@ export function transformVideoItem(item) {
     label: item.label ?? item.tag ?? "NEW VIDEO",
     imageUrl: item.image_url ?? item.imageUrl ?? "",
     teaserUrl: item.teaser_url ?? item.teaserUrl ?? "",
+    teaserStartSeconds: item.teaserStartSeconds ?? null,
+    teaserEndSeconds: item.teaserEndSeconds ?? null,
     date: formatApiDate(item.date ?? item.created_at),
     url: item.url ?? item.video_url ?? item.videoUrl ?? "#",
     status: item.status ?? "Published",

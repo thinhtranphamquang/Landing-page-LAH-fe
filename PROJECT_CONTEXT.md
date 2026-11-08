@@ -4,6 +4,8 @@
 
 # LAH Frontend Project Context
 
+> Redesign 07/11/2026: người dùng đã merge identity PR13/14, `release=9583bd2`. Nhánh `codex/landing-redesign` phát triển từ release này; người dùng duyệt prototype giữ Raleway/lime/ảnh và logo LAH. Xem cập nhật đầu LAH_DESIGN_SYSTEM.md và docs/LANDING_REDESIGN_2026-11-07.md. CMS/media ba repo đã lên Production ở root handoff38; yêu cầu merge cũ phía trên đã hoàn thành. Đợt redesign chỉ thay Public FE, không đổi Admin/BE hoặc payment.
+
 File này dùng để nạp lại context khi mở một hộp thoại Codex mới cho dự án LAH. Khi bắt đầu chat mới, yêu cầu Codex đọc file này trước khi sửa code.
 
 ## 1. Tổng Quan Dự Án

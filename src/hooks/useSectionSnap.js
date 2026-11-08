@@ -71,7 +71,7 @@ export function useSectionSnap({ enabled = true } = {}) {
       shouldEnableSectionSnap({
         isDesktop: desktopQuery.matches,
         prefersReducedMotion: reducedMotionQuery.matches,
-      });
+      }) && getSectionElements(sectionIds).every(section => section.offsetHeight <= window.innerHeight + 2);
 
     const clearPendingSnap = () => {
       window.cancelAnimationFrame(animationFrameRef.current);
@@ -102,7 +102,7 @@ export function useSectionSnap({ enabled = true } = {}) {
       const startTop = Math.round(window.scrollY);
 
       if (isSectionSnapSettled(startTop, targetTop)) {
-        window.scrollTo({ top: targetTop, left: window.scrollX, behavior: "auto" });
+        window.scrollTo({ top: targetTop, left: window.scrollX, behavior: "instant" });
         isAnimatingRef.current = false;
         isScrollAnimationInProgressRef.current = false;
         wheelDeltaAccumulatorRef.current = 0;
@@ -120,14 +120,15 @@ export function useSectionSnap({ enabled = true } = {}) {
         const progress = Math.min((now - startedAt) / SECTION_SNAP_ANIMATION_MS, 1);
         const nextTop = getSectionSnapScrollPosition(startTop, targetTop, progress);
 
-        window.scrollTo({ top: nextTop, left: window.scrollX, behavior: "auto" });
+        // This RAF already eases movement; do not apply CSS smooth scrolling again.
+        window.scrollTo({ top: nextTop, left: window.scrollX, behavior: "instant" });
 
         if (progress < 1) {
           animationFrameRef.current = window.requestAnimationFrame(step);
           return;
         }
 
-        window.scrollTo({ top: targetTop, left: window.scrollX, behavior: "auto" });
+        window.scrollTo({ top: targetTop, left: window.scrollX, behavior: "instant" });
         isScrollAnimationInProgressRef.current = false;
         window.clearTimeout(fallbackTimerRef.current);
         markSnapComplete();
@@ -138,7 +139,7 @@ export function useSectionSnap({ enabled = true } = {}) {
       window.clearTimeout(fallbackTimerRef.current);
       fallbackTimerRef.current = window.setTimeout(() => {
         window.cancelAnimationFrame(animationFrameRef.current);
-        window.scrollTo({ top: targetTop, left: window.scrollX, behavior: "auto" });
+        window.scrollTo({ top: targetTop, left: window.scrollX, behavior: "instant" });
         isScrollAnimationInProgressRef.current = false;
         markSnapComplete();
       }, SECTION_SNAP_LOCK_MS);
@@ -166,6 +167,11 @@ export function useSectionSnap({ enabled = true } = {}) {
     };
 
     const handleWheel = (event) => {
+      // Leave nested text panels and the footer reachable with normal scrolling.
+      if (event.target instanceof HTMLElement && event.target.closest(".news-hero-summary")) return;
+      const lastSection = getSectionElements(sectionIds).at(-1);
+      if (lastSection && window.scrollY >= lastSection.offsetTop - 2 && event.deltaY > 0) return;
+      if (lastSection && window.scrollY > lastSection.offsetTop + 2) return;
       const shouldCaptureWheel = shouldPreventNativeWheel({
         canSnap: canSnap(),
         hasOpenVideoModal: hasOpenVideoModal(),
@@ -230,11 +236,15 @@ export function useSectionSnap({ enabled = true } = {}) {
     };
 
     const handleKeyDown = (event) => {
-      if (!canSnap() || hasOpenVideoModal() || isEditableTarget(event.target) || isModalInteraction(event.target)) {
+      if (!canSnap() || hasOpenVideoModal() || isEditableTarget(event.target) || isModalInteraction(event.target) ||
+        (event.target instanceof HTMLElement && event.target.closest("a, button, .news-hero-summary"))) {
         return;
       }
 
       const intent = getKeyboardSectionIntent(event.key);
+
+      const lastSection = getSectionElements(sectionIds).at(-1);
+      if (event.key === "End" || (lastSection && window.scrollY >= lastSection.offsetTop - 2 && intent === 1)) return;
 
       if (!intent) {
         return;
@@ -268,6 +278,11 @@ export function useSectionSnap({ enabled = true } = {}) {
     return () => {
       document.documentElement.classList.remove("landing-section-snap");
       clearPendingSnap();
+      isAnimatingRef.current = false;
+      isScrollAnimationInProgressRef.current = false;
+      wheelDeltaAccumulatorRef.current = 0;
+      lastWheelEventAtRef.current = 0;
+      postSnapTailActiveRef.current = false;
       window.removeEventListener("wheel", handleWheel);
       window.removeEventListener("keydown", handleKeyDown);
     };
