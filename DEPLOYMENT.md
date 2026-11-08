@@ -1,4 +1,8 @@
-# Vercel deployment — 06/11/2026
+# Vercel deployment — updated 08/11/2026
+
+Current source/cloud evidence and outstanding acceptance are in
+[the cross-repo handoff](docs/PROJECT_HANDOFF.md). Do not repeat old fixes based on
+historical deployment notes.
 
 - Project: `landing-page-lah-fe`, team `2709tbbs-projects`.
 - Domain: `leeanhhuy.com` redirects to `www.leeanhhuy.com`.
@@ -11,8 +15,9 @@
   `/newsletter/unsubscribe`, `/store` after deployment.
 - Use staged production deployment (`--prod --skip-domain`), check it, then promote.
   API backend must be healthy first. Do not disable Deployment Protection.
-- Production has no Published CMS content yet. An empty list is expected;
-  content must be created and published through Admin, without fake fallback data.
+- CMS now has real records (08 Nov setup snapshot: 3 total, not a live count).
+  Public renders Published only; an empty list can still be valid. Manage content
+  through Admin and never add fake fallback data to hide API errors.
 - CLI source uploads exclude `.env*`; configure Vercel env separately. No Resend,
   DB credentials, signing secret or service-role key belongs in this application.
 - Existing immutable Preview URLs keep their old build-time configuration. Use a

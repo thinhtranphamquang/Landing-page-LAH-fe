@@ -1,11 +1,12 @@
 # LAH landing redesign — 7 November 2026
 
-**Current review state — 08 November:** user approved local testing and requested
-commit/push/PRs. The final behavior is the Admin-managed native video loop described
-in the last follow-up, with the simplified Hero. Earlier YouTube background/Pause,
-whole-file loop and hold-on-commits notes are implementation history. FE PR15 is
-being updated; backend/Admin require companion PRs and private Storage setup.
-No Production deployment or migration has been performed.
+**Current state — 08 November:** FE PR15/16, BE PR12/13 and Admin PR7 have merged.
+The private bucket and migrations were applied; FE/BE Production was verified READY.
+Admin deployment and live upload acceptance remain to be checked. See the
+[current handoff](PROJECT_HANDOFF.md). The final behavior is the Admin-managed
+native video loop with simplified Hero. Earlier YouTube background/Pause,
+whole-file loop, pending setup and hold-on-commits notes below are dated history,
+not instructions to restore old behavior or repeat cloud setup.
 
 User-approved React/Vite redesign, based on the [Fuji Kaze homepage](https://fujiikaze.com/) and the [clone-website workflow](https://github.com/JCodesMore/ai-website-cloner-template/blob/master/.agents/skills/clone-website/SKILL.md). The user reviewed the Hero/NEWS prototype and chose **“Giữ hướng hiện tại”** during implementation.
 
