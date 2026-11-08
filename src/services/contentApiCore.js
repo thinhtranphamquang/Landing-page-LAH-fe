@@ -9,6 +9,9 @@ export function createContentApi(client) {
         ...item,
         imageUrl: item.imageUrl?.startsWith("/api/media/")
           ? new URL(item.imageUrl, client.defaults?.baseURL || "http://localhost:3001/api").href : item.imageUrl,
+        ...(item.teaserUrl?.startsWith("/api/video-media/") ? {
+          teaserUrl: new URL(item.teaserUrl, client.defaults?.baseURL || "http://localhost:3001/api").href,
+        } : {}),
       }));
       return { items: all.slice((page - 1) * pageSize, page * pageSize), pagination: createPagination(all, page, pageSize), source: "api", error: null };
     } catch (error) {

@@ -1,5 +1,12 @@
 # LAH landing redesign — 7 November 2026
 
+**Current review state — 08 November:** user approved local testing and requested
+commit/push/PRs. The final behavior is the Admin-managed native video loop described
+in the last follow-up, with the simplified Hero. Earlier YouTube background/Pause,
+whole-file loop and hold-on-commits notes are implementation history. FE PR15 is
+being updated; backend/Admin require companion PRs and private Storage setup.
+No Production deployment or migration has been performed.
+
 User-approved React/Vite redesign, based on the [Fuji Kaze homepage](https://fujiikaze.com/) and the [clone-website workflow](https://github.com/JCodesMore/ai-website-cloner-template/blob/master/.agents/skills/clone-website/SKILL.md). The user reviewed the Hero/NEWS prototype and chose **“Giữ hướng hiện tại”** during implementation.
 
 ## Follow-up: faster scroll and full-section video background
@@ -59,6 +66,59 @@ Desktop/mobile screenshots were compared at matching viewports; responsive brows
 
 ## Release
 
-Only FE needs a PR. Review/merge `codex/landing-redesign` → `main` using **Create a merge commit**, then FE `main` → `release` using the same method. FE Production Branch is `release`. Backend/Admin require no merge for this change. Verify the new Production commit and public domain after release; local QA/Preview READY alone is not Production acceptance.
+Review all three PRs. Prepare the private `lah-cms-video` bucket and both backend
+migrations using backend `docs/VIDEO_BACKGROUND_UPLOAD.md`, then merge/release
+backend first. Merge Admin into main only after backend/Storage are ready. Finally
+merge FE `codex/landing-redesign` → `main` → `release`. Use **Create a merge commit**
+for every merge. FE/BE Production Branch is `release`; Admin uses `main`.
+Verify the new Production commits and upload/playback after release; local QA or
+Preview READY alone is not Production acceptance. No QA clip is published by this PR.
 
 Normal development remains `npm run dev` with `VITE_API_URL` configured for the intended API. The temporary read-only preview server is specific to this review session and is not shipped in the application.
+
+## Latest feedback — clean native video background and simplified Hero (local only)
+
+This section supersedes the earlier YouTube background/Pause behavior and release instructions. The user explicitly requested no commits or PR work until they finalize the design. Existing PR15 remains at f092e4d; the changes below are uncommitted and not deployed.
+
+Hero removes the visible Lee Anh Huy/OFFICIAL SITE/Explore caption and keeps the LAH logo and image. An H1 remains available to screen readers; search metadata is unchanged. VIDEO uses only the CMS direct MP4/WebM teaser, autoplay/muted/loop/playsInline without controls. YouTube is only used in the full-video Play modal. The background iframe and API loader have been removed. Missing/broken clips and reduced motion retain a poster and Play; hidden/offscreen/modal states stop background playback. There is no hardcoded15-second cap: a prepared clip loops for its full duration.
+
+Reference inspection on07Nov: Fuji homepage contains a native video tag pointing to `FujiiKaze_You_HP_10sec_Master.mp4`, with autoplay/loop/muted/playsinline. YouTube's official player documentation explains that showinfo/modestbranding are no longer functional, so controls=0 cannot provide the same clean background. No Fuji asset was downloaded or reused.
+
+The user chose the existing LAH clip for a temporary preview. Source `public/videos/lah-video-teaser.mp4` is41.493832s,3840×2076,68,483,226bytes and remains untouched. FFmpeg in ignored `output/media-tools` creates a silent1280×692/24fps15-second excerpt (source00:05–00:20),1,683,966bytes, at `output/playwright/lah-background-preview.mp4`. The ignored local preview server substitutes its URL only for existing video ID `video-1794036034940`; it never saves that value to Production CMS. Do not mistake this review fixture for an approved final video association or ship an unconfigured teaser as looping content.
+
+Admin change is a hint plus documentation only: prepare/cut a short clip externally, host it at a public HTTPS direct-file URL, then update both teaserUrl and the full YouTube URL. Keep one Published NEW VIDEO (fallback selection remains FEATURED, then first Published). Admin does not upload/trim video or provide start/end controls. Image upload remains image-only. No backend/schema changes.
+
+Verification: FE37/37 unit tests and build PASS; Admin build PASS (existing bundle-size advisory). Main browser run15/16 checks passed, including natural native playback13.5123→1.1241s, modal actual playback3.56s with sound, focus/Escape, offscreen stop, reduced motion and375/768/1440/1920px layout. The broken-clip check sampled after a fixed1s before media/image resolution; a focused run waiting for resolved media/poster passed, along with hidden-tab stop/resume and simulated autoplay rejection (4/4). No application runtime errors. Logs retain the initial timing failure; no physical-device or Production acceptance claimed.
+
+Evidence (ignored): `clean-video-qa.cjs`, `clean-video-qa-result.txt`, `clean-video-edge-qa.cjs`, `clean-video-edge-result.txt`, `clean-video-unit.txt`, `clean-{hero-desktop,video-desktop,video-mobile}.png`, all under output/playwright. Local5175 now runs PID25568 with the same GET/HEAD-only proxy; browser fixtures were confined to QA and are not CMS writes. No emails, migrations, commits, pushes, PR updates or cloud deployments in this follow-up.
+
+## Latest follow-up — Admin-managed video uploads and loop bounds (local only)
+
+This supersedes the preceding whole-file loop and manual external editing guidance.
+The user requested upload and start/end selection in Admin, still without commits,
+PR changes or deployment. All three repos now have local changes.
+
+Admin uploads MP4/WebM directly to a private Storage bucket with resumable chunks,
+progress/cancel, a native preview, start/end fields and current-frame selection.
+The backend verifies uploads and saves bounds in CMS JSONB. Public FE resolves
+managed media URLs against the API origin and loops exactly the saved range.
+Upload limit is 50 MiB; source duration 1–1,800 seconds; loop duration 1–60 seconds.
+New uploads default to 0–15 seconds (or the entire source if shorter). Older records
+without bounds use the same default. Full YouTube Play remains independent.
+No file cutting or transcoding is performed. Reduced-motion/visibility/modal and
+poster fallback behavior remain. No YouTube background UI or Pause button returns.
+
+Verification: FE build + 39/39 tests, Admin build + 35/35 tests, backend build +
+59/59 local PostgreSQL integration tests. Browser main 13/13 and upload edge 5/5
+passed: private draft, upload/preview, invalid bounds, save/reload 5–10 seconds,
+publish into a separate landing tab, actual muted looping at 5.6213s after wrap,
+unpublish denial, responsive 375px, multi-chunk retry/cancel/failure recovery.
+Auth/Storage were local fixtures; database CRUD and video playback were real.
+This does not establish live Supabase upload or Production acceptance.
+
+Evidence in ignored output/playwright: video-editor-{qa,edge}-result.txt,
+video-upload-db-tests.txt and admin-video-loop-{desktop,mobile}.png.
+The future release requires the new private bucket, both backend migrations and
+backend deployment before Admin/FE. See backend docs/VIDEO_BACKGROUND_UPLOAD.md.
+Existing PR15/Production are unchanged. The read-only review server on5175 retains
+the earlier LAH sample clip; it is not the Admin upload test environment.

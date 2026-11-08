@@ -1,29 +1,28 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { getFeaturedVideo } from "../../services/contentService";
 import { isDirectVideoUrl } from "../../utils/media";
-import { YouTubeBackground, VIDEO_PREVIEW_SECONDS } from "../elements/YouTubeBackground";
+import { getVideoLoopBounds } from "../../utils/videoLoop";
 import { VideoModal } from "../elements/VideoModal";
 
 function FeaturedVideo({ video }) {
   const stageRef = useRef(null);
   const teaserRef = useRef(null);
+  const boundsRef = useRef(null);
+  const [teaserReady, setTeaserReady] = useState(false);
   const [visible, setVisible] = useState(false);
   const [pageVisible, setPageVisible] = useState(!document.hidden);
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const [paused, setPaused] = useState(false);
-  const [requested, setRequested] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [anyModalOpen, setAnyModalOpen] = useState(false);
   const [teaserFailed, setTeaserFailed] = useState(false);
-  const previewActive = visible && pageVisible && !anyModalOpen && !modalOpen && !paused && (!reducedMotion || requested);
+  const previewActive = visible && pageVisible && !anyModalOpen && !modalOpen && !reducedMotion;
   const useTeaser = !teaserFailed && isDirectVideoUrl(video.teaserUrl);
-  const pauseUnavailableBackground = useCallback(() => setPaused(true), []);
 
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting && entry.intersectionRatio >= 0.5), { threshold: [0, 0.5] });
     observer.observe(stageRef.current);
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const onMotion = () => { setReducedMotion(motion.matches); setRequested(false); };
+    const onMotion = () => setReducedMotion(motion.matches);
     const onVisibility = () => setPageVisible(!document.hidden);
     const onModal = event => setAnyModalOpen(Boolean(event.detail));
     motion.addEventListener("change", onMotion);
@@ -38,36 +37,53 @@ function FeaturedVideo({ video }) {
   }, []);
 
   useEffect(() => {
-    if (!previewActive || !useTeaser) return;
+    if (!previewActive || !useTeaser) { setTeaserReady(false); return; }
+    if (!teaserReady) return;
     let cancelled = false;
+    let frame;
     const media = teaserRef.current;
-    media?.play().catch(error => {
+    media?.play().catch(() => {
       if (cancelled) return;
-      if (error.name === "NotAllowedError") setPaused(true);
-      else setTeaserFailed(true);
+      setTeaserFailed(true);
     });
-    return () => { cancelled = true; media?.pause(); };
-  }, [previewActive, useTeaser]);
+    const loop = () => {
+      const bounds = boundsRef.current;
+      if (media && bounds && !media.seeking && (media.currentTime >= bounds.end || media.currentTime < bounds.start)) media.currentTime = bounds.start;
+      frame = requestAnimationFrame(loop);
+    };
+    frame = requestAnimationFrame(loop);
+    return () => { cancelled = true; cancelAnimationFrame(frame); media?.pause(); };
+  }, [previewActive, useTeaser, teaserReady]);
 
   return <>
     <div ref={stageRef} className="featured-video-background" aria-hidden="true">
       {video.imageUrl && <img className="featured-video-poster" src={video.imageUrl} alt="" />}
-      {previewActive ? useTeaser ? <video
-        ref={teaserRef} className="featured-video-media" muted loop playsInline tabIndex={-1}
+      {previewActive && useTeaser && <video
+        ref={teaserRef} className="featured-video-media" muted playsInline tabIndex={-1}
+        style={{ opacity: teaserReady ? 1 : 0 }}
         poster={video.imageUrl || undefined} src={video.teaserUrl}
-        onTimeUpdate={event => { if (event.currentTarget.currentTime >= VIDEO_PREVIEW_SECONDS) event.currentTarget.currentTime = 0; }}
+        onLoadedMetadata={event => {
+          const media = event.currentTarget;
+          const bounds = getVideoLoopBounds(video.teaserStartSeconds, video.teaserEndSeconds, media.duration);
+          if (!bounds) { setTeaserFailed(true); return; }
+          boundsRef.current = bounds;
+          if (bounds.start > 0) media.currentTime = bounds.start;
+          else setTeaserReady(true);
+        }}
+        onSeeked={() => setTeaserReady(true)}
+        onEnded={event => {
+          if (!boundsRef.current) return;
+          event.currentTarget.currentTime = boundsRef.current.start;
+          void event.currentTarget.play().catch(() => setTeaserFailed(true));
+        }}
         onError={() => setTeaserFailed(true)}
-      /> : <YouTubeBackground url={video.url} title={video.title} onUnavailable={pauseUnavailableBackground} /> : null}
+      />}
     </div>
     <header className="featured-video-heading">
       <p>NEW VIDEO</p>
       <h2>{video.title.trim()}</h2>
       <button className="featured-video-play" type="button" aria-label={`Play full video: ${video.title.trim()}`} onClick={() => setModalOpen(true)}>Play</button>
     </header>
-    <button className="video-background-toggle" type="button" onClick={() => {
-      if (previewActive) setPaused(true);
-      else { setPaused(false); setRequested(true); }
-    }}>{previewActive ? "Pause background" : "Start background"}</button>
     {modalOpen && <VideoModal url={video.url} title={video.title} onClose={() => setModalOpen(false)} />}
   </>;
 }

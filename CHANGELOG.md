@@ -2,6 +2,25 @@
 
 Ghi nhận theo ngày Asia/Bangkok (UTC+7). Kết quả deployment được ghi riêng bên dưới.
 
+## 2026-11-08 — Chuẩn bị cập nhật PR landing và video loop
+
+- Người dùng đã duyệt thử local và yêu cầu commit/push/PR. Cập nhật PR landing hiện có trên `codex/landing-redesign`, bao gồm feedback Hero gọn, nền MP4/WebM sạch UI YouTube và hai mốc loop do Admin quản lý.
+- Build + 39/39 tests; browser 13/13 luồng Admin→DB→landing và 5/5 upload edge đã đạt với PostgreSQL local/Auth-Storage giả lập. Không đổi runtime sau kiểm thử ở lượt đóng gói này.
+- Release theo thứ tự bucket/migrations + backend, Admin, rồi FE main→release. Không gắn clip QA vào CMS Production; khi chưa cấu hình teaser thật, VIDEO dùng poster và Play YouTube.
+
+## Chưa phát hành — 2026-11-07 — Đoạn lặp do Admin chọn
+
+- Đọc `teaserStartSeconds`/`teaserEndSeconds` từ CMS và resolve video upload sang API origin. Nền bắt đầu đúng mốc, seek về đầu đoạn khi tới mốc cuối; kiểm tra phạm vi theo duration thực tế, không lóe frame đầu trước khi seek.
+- Bản ghi cũ chưa có hai mốc dùng15giây đầu. Giữ Play mở fullYouTube, poster khi lỗi/reduced motion, offscreen/hidden/modal stop, không Pause nền hoặc YouTube background.
+- Tích hợp thuộc bản sửa local ba repo; chưa commit, push, tạo/cập nhật PR hoặc deploy.
+
+## Chưa phát hành — 2026-11-07 — Hero gọn và nền video không có YouTube UI
+
+- Bỏ tên/OFFICIAL SITE/Explore ở Hero theo xác nhận người dùng; giữ logo LAH, ảnh và H1 cho trình đọc màn hình. Metadata tìm kiếm không đổi.
+- VIDEO chỉ phát clip MP4/WebM trong teaserUrl, muted/loop toàn bộ file và không controls/Pause. YouTube chỉ mở trong modal khi bấm Play. Bỏ background iframe/API loader, không còn tự chuyển sang YouTube nếu clip thiếu/hỏng; dùng poster và giữ Play.
+- Độ dài và đoạn lặp do file clip quyết định, không còn giới hạn cứng15giây. Giữ reduced motion và offscreen/hidden/modal stop. Clip demo local cắt00:05–00:20 từ asset có sẵn, không ghi nội dung CMS thật hoặc thêm fallback mẫu vào ứng dụng.
+- Theo yêu cầu mới: chỉ sửa local; chưa commit/push/cập nhật PR hoặc deploy đợt này.
+
 ## 2026-11-07 — Redesign landing trên React/Vite
 
 - Feedback tiếp theo: chuyển section nhanh hơn (240ms +80ms release), bỏ CSS smooth chồng lên RAF. VIDEO phủ nền toàn section, lặp15giây đầu tắt tiếng; NEW VIDEO/tên/Play đặt giữa, popup giữ bản đầy đủ có tiếng. Giữ Pause/Start, reduced motion/poster, offscreen/hidden/modal stop; View More/trang video để sau.
