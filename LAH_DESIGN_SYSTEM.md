@@ -2,7 +2,7 @@
 
 Last updated: 2026-11-08
 
-**Bản chuẩn bị PR đã được người dùng duyệt thử local:** Admin có upload video và chọn bắt đầu/kết thúc. Landing đọc `teaserStartSeconds`/`teaserEndSeconds`, lặp đúng đoạn 1–60 giây; bản ghi cũ thiếu cả hai mốc dùng 15 giây đầu. File gốc không bị cắt. Người dùng đã yêu cầu commit/push/PR ngày 08/11; chưa merge/deploy. Cần bucket private, hai migration và backend mới trước khi triển khai Admin/FE.
+**Hiện hành 08/11:** Admin có upload video và chọn bắt đầu/kết thúc. Landing đọc `teaserStartSeconds`/`teaserEndSeconds`, lặp đúng đoạn 1–60 giây; bản ghi cũ thiếu cả hai mốc dùng 15 giây đầu. File gốc không bị cắt. Tính năng đã merge cả ba repo; bucket/migrations và FE/BE Production đã kiểm tra. Admin deployment và live video acceptance còn cần xác minh; xem [bàn giao](docs/PROJECT_HANDOFF.md).
 
 ## Cập nhật redesign được duyệt — 07/11/2026
 
@@ -64,7 +64,7 @@ LAH chọn `Raleway` cho toàn bộ Public FE trong giai đoạn hiện tại.
 
 Lý do:
 
-- Fujii Kaze live site có import Raleway từ Google Fonts.
+- Raleway là lựa chọn LAH đã được duyệt; audit nguồn Fuji Kaze ghi Akzidenz/DNP, không dùng nguồn đó làm bằng chứng font Raleway.
 - Raleway hỗ trợ tiếng Việt tốt hơn cho landing LAH hiện tại.
 - Phù hợp với tinh thần tối giản, hiện đại, nhiều whitespace.
 - Dễ đồng bộ hơn giữa Public FE, Admin FE và các tài liệu UI sau này.
@@ -210,7 +210,9 @@ Admin FE không cần copy giao diện nghệ sĩ của Public FE. Admin nên ư
 - Màu lime chỉ nên dùng làm brand accent, không nên làm nền lớn trong admin.
 - CRUD cho NEWS/MUSIC/VIDEO phải tạo đủ trường để Public FE render carousel đúng quy tắc trên.
 
-## 11. Backend Data Contract
+## 11. Carousel view model
+
+Schema dưới đây mô tả ý tưởng view model lịch sử, không phải payload gửi API. Contract thực tế nằm ở services/siteData và backend schemas; CMS dùng Draft/Published, Music có streamUrl/youtubeUrl/shopUrl riêng. Không gửi isPublished/publishedAt chỉ vì xuất hiện trong ví dụ này.
 
 Backend cần giữ dữ liệu đủ rõ để frontend render theo design system:
 
@@ -258,9 +260,9 @@ Quy tắc:
 Nếu cần refactor lớn, ưu tiên theo thứ tự:
 
 1. Chuẩn hóa tokens CSS trong Public FE.
-2. Tách data carousel về service layer/API contract.
-3. Đồng bộ Admin form với schema Backend.
-4. Thêm CMS/upload media thật.
+2. Giữ data carousel qua service layer/API contract đã tích hợp.
+3. Giữ Admin form đồng bộ schema Backend khi mở rộng.
+4. Nghiệm thu upload video thật; CMS/ảnh và bộ upload video đã có implementation.
 5. Nếu cần, tạo design tokens riêng dùng chung giữa Public FE và Admin FE.
 
 ## 14. Cập nhật CMS media — 07/11/2026
@@ -269,7 +271,7 @@ Các quy tắc sau thay thế mô tả cũ tương ứng về crop/full-bleed v�
 
 - NEWS có ảnh: hai cột ở desktop, ảnh phía trên chữ ở mobile; `object-fit: contain`, không cắt ảnh. NEWS không ảnh vẫn có tiêu đề/tóm tắt/link bài.
 - MUSIC: Stream dùng `streamUrl`, View More dùng `youtubeUrl` riêng, Shop dùng `shopUrl`. Chỉ render action có URL; hai trường sau không bắt buộc. `platform` chỉ là nhãn nơi nghe, không tự tạo link. Bìa dọc/ngang đều giữ nguyên tỷ lệ.
-- VIDEO: tiêu đề, player và nhóm nút là các vùng riêng; ảnh/video không bị chữ lớn che. Preview YouTube hoặc clip trực tiếp MP4/WebM phát muted khi nhìn thấy ít nhất nửa khung và tab đang hoạt động. Reduced motion chỉ phát sau thao tác Start preview.
-- Pause preview dừng tài nguyên player; mở modal dừng preview, đóng/Escape trả focus về nút mở. Rời vùng xem rồi quay lại sẽ bắt đầu preview mới. Không hứa tự phát có âm thanh trên mọi trình duyệt.
+- VIDEO hiện hành: native MP4/WebM phủ section với overlay NEW VIDEO/title/Play, lặp mốc Admin đã lưu. Không YouTube background/Pause/Start; reduced motion dùng poster.
+- Offscreen/tab ẩn/modal dừng nền; đóng/Escape trả focus về nút mở. YouTube đầy đủ chỉ mở sau Play; không hứa autoplay có âm thanh trên mọi trình duyệt.
 - Modal NEWS/VIDEO chung giữ native controls và link Watch on YouTube dự phòng. Referrer policy riêng trên iframe cung cấp origin mà không thay chính sách no-referrer của các trang newsletter.
 - Giữ Raleway, lime/off-white/ink và desktop snap/mobile natural scroll. Tham khảo cách chia vùng ảnh/chữ của https://fujiikaze.com/ theo yêu cầu; không sao chép ảnh/video/font riêng của trang đó.

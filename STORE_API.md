@@ -1,7 +1,11 @@
-# Public API integration — 2026-11-06
+# Public API integration — updated 2026-11-08
+
+See [current handoff](docs/PROJECT_HANDOFF.md) and
+[new-device setup](docs/NEW_DEVICE_SETUP.md) for current Git/cloud state.
 
 `VITE_API_URL` defaults to `http://localhost:3001/api`; restart Vite after changing
-it. The tracked local .env only contains this public URL and now uses port 3001.
+it. The tracked `.env.example` documents this public URL and port 3001;
+machine-specific `.env` files are ignored and must be configured separately.
 Backend, Admin and Public are three separate sibling repos.
 
 Store categories/products come only from the server. Lists can be 200 []; missing
@@ -32,10 +36,10 @@ Opening a link does not change consent. An explicit button POSTs `{token}` to
 the matching API action, requires the expected server state, then clears the fragment.
 Confirmation expires in 24 hours. Duplicate signups have a one-hour address cooldown;
 they do not reactivate an unsubscribed contact. No campaigns are sent by this UI.
-Backend sender/key/token secret stay private. Current links use local 127.0.0.1:5173;
-configure the backend website origin and FE API URL when deploying to HTTPS.
+Backend sender/key/token secret stay private. Local links use the configured local
+origin; Production uses `https://www.leeanhhuy.com` and the HTTPS API domain.
 
-Validation: `npm run build`; all src `*.test.js` with `node --test` (51 tests).
+Historical validation (06 Nov): `npm run build`; all src `*.test.js` with `node --test` (51 tests).
 Backend `npm run test:db` runs sibling service cores against local PostgreSQL.
 Browser CMS/newsletter checked live Supabase; checkout digital/mixed cart checked
 on separate local QA ports 3002/5175. Not a completed payment or production release.
