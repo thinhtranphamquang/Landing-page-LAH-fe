@@ -1,9 +1,20 @@
 import { createPagination, transformNewsItem, transformMusicItem, transformVideoItem, transformTourShow } from "./transformers.js";
 
 export function createContentApi(client) {
+  // Share only pending reads. Completed/error responses must not hide CMS edits
+  // or poison Retry, and each section still applies its own pagination.
+  const pending = new Map();
+  const read = endpoint => {
+    if (!pending.has(endpoint)) {
+      const request = Promise.resolve().then(() => client.get(endpoint))
+        .finally(() => pending.delete(endpoint));
+      pending.set(endpoint, request);
+    }
+    return pending.get(endpoint);
+  };
   const collection = async (endpoint, transform, { page = 1, pageSize = 6 } = {}) => {
     try {
-      const { data } = await client.get(endpoint);
+      const { data } = await read(endpoint);
       if (!Array.isArray(data)) throw new Error("Invalid content response");
       const all = data.filter(item => item.status === "Published").map(transform).map(item => ({
         ...item,

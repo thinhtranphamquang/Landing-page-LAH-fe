@@ -11,7 +11,11 @@ export function Header({
 }) {
   const toggleRef = useRef(null);
   const sidebarRef = useRef(null);
+  const warmVideo = event => {
+    if (event.currentTarget.hash === '#video') document.dispatchEvent(new Event('lah:video-intent'));
+  };
   const navigate = (event) => {
+    warmVideo(event);
     onNavigate();
     if (!isNavOpen) return;
     const hash = event.currentTarget.hash;
@@ -69,7 +73,7 @@ export function Header({
           <ul id="primary-navigation" className="nav-list">
             {navItems.map((item) => (
               <li key={item.id}>
-                <a href={linkBuilder(item.id)} aria-current={activeSection === item.id ? "location" : undefined} onClick={navigate}>
+                <a href={linkBuilder(item.id)} aria-current={activeSection === item.id ? "location" : undefined} onClick={navigate} onPointerEnter={warmVideo} onFocus={warmVideo}>
                   <span>{item.label}</span>
                 </a>
               </li>

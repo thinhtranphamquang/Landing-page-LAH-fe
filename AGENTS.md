@@ -12,7 +12,7 @@ Repo này phụ trách landing/store/cart/checkout public và newsletter action 
 
 - React/Vite, manual routing `src/App.jsx`; CSS thủ công. Home dùng `landing.css` và `landing-secondary.css` sau `global.css`; giữ Store/Checkout/email layouts. Không thêm UI framework khi chưa được yêu cầu.
 - Giữ Raleway/lime/off-white/ink, logo LAH, nav NEWS/MUSIC/VIDEO/NEWSLETTER/STORE. Red marks trong screenshot là chú thích, không phải UI.
-- Hero không hiện tên/OFFICIAL SITE/Explore; giữ H1 accessibility. Video nền native MP4/WebM muted theo mốc Admin; không YouTube iframe nền/Pause. Full YouTube chỉ trong Play modal. Reduced motion và offscreen/hidden/modal guards phải giữ.
+- Hero không hiện tên/OFFICIAL SITE/Explore; giữ H1 accessibility. Video nền native MP4/WebM muted lặp toàn bộ clip cắt sẵn trước upload; không YouTube iframe nền/Pause. Full YouTube chỉ trong Play modal. Reduced motion và offscreen/hidden/modal guards phải giữ.
 - CMS chỉ Published; không dùng mock/localStorage sample để che lỗi API. Music Stream/MV/Shop độc lập. Không dùng clip QA hoặc tài sản Fuji Kaze làm nội dung Production.
 - Env đúng là `VITE_API_URL` có `/api`, không VITE_API_BASE_URL. Không DB/service-role/Resend secret trong Vite. Không ghi đè `.env` đã có hoặc in secret.
 - Checkout mới quote; không bật payment, giả đơn hàng hoặc giao PDF. Không gửi email thử/đổi CMS thật chỉ để smoke test.

@@ -1,6 +1,9 @@
 # LAH Public FE — Project context
 
-Cập nhật 08/11/2026. Đây là context hiện hành, thay các mô tả scaffold/mock cũ. Đọc [bàn giao liên repo](docs/PROJECT_HANDOFF.md), [máy mới](docs/NEW_DEVICE_SETUP.md) và [design system](LAH_DESIGN_SYSTEM.md).
+Cập nhật 19/11/2026 (source nhánh hiệu năng; các mốc cloud bên dưới có ngày riêng). Đây là context hiện hành, thay các mô tả scaffold/mock cũ. Đọc [bàn giao liên repo](docs/PROJECT_HANDOFF.md), [máy mới](docs/NEW_DEVICE_SETUP.md) và [design system](LAH_DESIGN_SYSTEM.md).
+
+
+Đợt hiệu năng 18/11: [thay đổi, kiểm chứng và giới hạn](docs/PERFORMANCE_2026-11-18.md). Video nền dùng clip cắt sẵn, lặp toàn file; bỏ chọn mốc trong Admin. Chưa merge/deploy Production đợt này.
 
 ## Vai trò và source
 
@@ -32,7 +35,7 @@ Không còn `/admin` implementation trong public routing. Vercel SPA rewrite h�
 - Hero chỉ ảnh/logo/nav; bỏ tên/OFFICIAL SITE/Explore nhìn thấy, giữ H1 accessibility. Desktop rail hai bên, mobile menu toàn màn hình có focus/Escape.
 - Desktop snap 240 ms +80 ms release khi tất cả section vừa viewport. Nội dung dài/mobile/reduced motion cuộn tự nhiên; không cắt footer hoặc nội dung quá cao.
 - NEWS tối đa 10 slide hỗn hợp Published, ảnh contain và summary dài cuộn riêng. MUSIC một release tại một thời điểm, Stream dùng streamUrl, View More dùng youtubeUrl riêng, Shop tùy chọn.
-- VIDEO full-section native MP4/WebM muted theo teaserStartSeconds/teaserEndSeconds từ Admin. Không YouTube background/Pause. Play full YouTube modal độc lập; poster khi thiếu/lỗi/reduced motion, dừng khi offscreen/hidden/modal. View More/trang video để sau.
+- VIDEO full-section native MP4/WebM muted, lặp toàn file đã cắt sẵn trước upload; bỏ qua mốc cắt legacy từ Admin. Không YouTube background/Pause. Play full YouTube modal độc lập; poster khi thiếu/lỗi/reduced motion, dừng khi offscreen/hidden/modal. View More/trang video để sau.
 - Không local sample fallback để che empty/API lỗi. Sau Admin save/publish, reload/đổi trang để đọc dữ liệu mới, chưa realtime.
 
 ## Store/newsletter và giới hạn
@@ -44,7 +47,7 @@ Newsletter đã lưu server, Resend confirmation và explicit confirm/unsubscrib
 ## Kiểm chứng và deployment
 
 - `npm run build`; Node test files nằm trong `src/**`, chưa có npm test script. Cách chạy trên PowerShell có trong hướng dẫn máy mới.
-- Bộ gần nhất trước PR tính năng: 39 tests + build; browser video main 13/13 + edge 5/5 liên repo với PostgreSQL local/Auth-Storage fixture. Không chạy lại các bộ này trong đợt chỉ sửa tài liệu.
+- Kiểm chứng 19/11 trước commit: 40/40 Node tests + build. Browser QA và đo A/B ngày 18/11 được ghi trong [báo cáo hiệu năng](docs/PERFORMANCE_2026-11-18.md); không thay thế nghiệm thu Production.
 - Vercel project `landing-page-lah-fe`, domain `www.leeanhhuy.com`, Production Branch `release`; main là Preview. FE4510440 đã READY ngày 08/11. Bằng chứng này không thay thế kiểm tra deployment ở phiên mới.
 - Bucket/migration/backend cho video đã sẵn sàng; Admin PR7 đã merge. Live upload/save/publish/loop vẫn cần nghiệm thu trên Production. Các screenshot/QA scripts ignored trên máy cũ không phải dependency để build repo.
 
