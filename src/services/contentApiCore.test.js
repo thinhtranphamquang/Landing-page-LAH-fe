@@ -1,6 +1,44 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createContentApi } from './contentApiCore.js';
+
+test('landing sections share concurrent collection requests without sharing pagination', async () => {
+  const calls = [];
+  let release;
+  const pending = new Promise(resolve => { release = resolve; });
+  const api = createContentApi({ get: async endpoint => {
+    calls.push(endpoint);
+    await pending;
+    return { data: Array.from({ length: 8 }, (_, i) => ({ id: String(i), title: endpoint, status: 'Published' })) };
+  } });
+  const feed = api.getNewsCarousel();
+  const music = api.getMusic({ pageSize: 4 });
+  const video = api.getFeaturedVideo();
+  release();
+  const results = await Promise.all([feed, music, video]);
+  assert.deepEqual(calls.sort(), ['/music', '/news', '/videos']);
+  assert.equal(results[0].items.length, 10);
+  assert.equal(results[1].items.length, 4);
+  assert.equal(results[2].video.id, '0');
+});
+
+test('completed and failed requests are revalidated so retries and unpublishing take effect', async () => {
+  let response = new Error('offline');
+  let calls = 0;
+  const api = createContentApi({ get: async () => {
+    calls++;
+    if (response instanceof Error) throw response;
+    return { data: response };
+  } });
+  const failures = await Promise.all([api.getVideos(), api.getFeaturedVideo()]);
+  assert.equal(calls, 1);
+  assert.equal(failures[0].source, 'error');
+  response = [{ id: 'published', title: 'Video', status: 'Published' }];
+  assert.equal((await api.getFeaturedVideo()).video.id, 'published');
+  response = [];
+  assert.equal((await api.getFeaturedVideo()).video, null);
+  assert.equal(calls, 3);
+});
 test('CMS empty/error responses never restore curated content', async () => {
   for (const client of [{get:async()=>({data:[]})},{get:async()=>{throw new Error('offline');}},{get:async()=>({data:{unexpected:true}})}]) {
     const api=createContentApi(client);
