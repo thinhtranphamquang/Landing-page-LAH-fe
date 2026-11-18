@@ -1,15 +1,17 @@
 import React, { useEffect, useRef, useState } from "react";
 import { getFeaturedVideo } from "../../services/contentService";
 import { isDirectVideoUrl } from "../../utils/media";
-import { getVideoLoopBounds } from "../../utils/videoLoop";
 import { VideoModal } from "../elements/VideoModal";
 
-function FeaturedVideo({ video }) {
+function FeaturedVideo({ video, intent }) {
   const stageRef = useRef(null);
   const teaserRef = useRef(null);
-  const boundsRef = useRef(null);
+  const reloadPending = useRef(false);
+  const [reloadAttempt, setReloadAttempt] = useState(0);
   const [teaserReady, setTeaserReady] = useState(false);
   const [visible, setVisible] = useState(false);
+  const [nearby, setNearby] = useState(false);
+  const [sourceAttached, setSourceAttached] = useState(false);
   const [pageVisible, setPageVisible] = useState(!document.hidden);
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [modalOpen, setModalOpen] = useState(false);
@@ -17,10 +19,25 @@ function FeaturedVideo({ video }) {
   const [teaserFailed, setTeaserFailed] = useState(false);
   const previewActive = visible && pageVisible && !anyModalOpen && !modalOpen && !reducedMotion;
   const useTeaser = !teaserFailed && isDirectVideoUrl(video.teaserUrl);
+  const connection = navigator.connection;
+  const mayPreload = pageVisible && !reducedMotion && !connection?.saveData && !['slow-2g', '2g'].includes(connection?.effectiveType);
+  const warm = previewActive || (mayPreload && (nearby || intent));
+
+  useEffect(() => { if (warm) setSourceAttached(true); }, [warm]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting && entry.intersectionRatio >= 0.5), { threshold: [0, 0.5] });
     observer.observe(stageRef.current);
+    // Percentage root margins use viewport width, even on the vertical axis.
+    // Use height-based pixels so wide desktops do not preload from the hero.
+    let approach;
+    const observeApproach = () => {
+      approach?.disconnect();
+      approach = new IntersectionObserver(([entry]) => setNearby(entry.isIntersecting), { rootMargin: `${Math.min(window.innerHeight, 1200)}px 0px` });
+      approach.observe(stageRef.current);
+    };
+    observeApproach();
+    window.addEventListener('resize', observeApproach);
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const onMotion = () => setReducedMotion(motion.matches);
     const onVisibility = () => setPageVisible(!document.hidden);
@@ -30,6 +47,8 @@ function FeaturedVideo({ video }) {
     document.addEventListener("lah:video-modal", onModal);
     return () => {
       observer.disconnect();
+      approach.disconnect();
+      window.removeEventListener('resize', observeApproach);
       motion.removeEventListener("change", onMotion);
       document.removeEventListener("visibilitychange", onVisibility);
       document.removeEventListener("lah:video-modal", onModal);
@@ -37,46 +56,37 @@ function FeaturedVideo({ video }) {
   }, []);
 
   useEffect(() => {
-    if (!previewActive || !useTeaser) { setTeaserReady(false); return; }
-    if (!teaserReady) return;
-    let cancelled = false;
-    let frame;
     const media = teaserRef.current;
+    if (!previewActive || !useTeaser || !sourceAttached) { media?.pause(); return; }
+    let cancelled = false;
+    // A deferred Range read may use an expired Storage redirect. Reload the
+    // original gated API URL once, only when visible; do not extend its grant.
+    if (reloadPending.current) { reloadPending.current = false; media?.load(); }
     media?.play().catch(() => {
       if (cancelled) return;
+      if (media?.error) return; // onError owns bounded network recovery.
       setTeaserFailed(true);
     });
-    const loop = () => {
-      const bounds = boundsRef.current;
-      if (media && bounds && !media.seeking && (media.currentTime >= bounds.end || media.currentTime < bounds.start)) media.currentTime = bounds.start;
-      frame = requestAnimationFrame(loop);
-    };
-    frame = requestAnimationFrame(loop);
-    return () => { cancelled = true; cancelAnimationFrame(frame); media?.pause(); };
-  }, [previewActive, useTeaser, teaserReady]);
+    return () => { cancelled = true; media?.pause(); };
+  }, [previewActive, useTeaser, sourceAttached, reloadAttempt]);
 
   return <>
     <div ref={stageRef} className="featured-video-background" aria-hidden="true">
       {video.imageUrl && <img className="featured-video-poster" src={video.imageUrl} alt="" />}
-      {previewActive && useTeaser && <video
-        ref={teaserRef} className="featured-video-media" muted playsInline tabIndex={-1}
-        style={{ opacity: teaserReady ? 1 : 0 }}
-        poster={video.imageUrl || undefined} src={video.teaserUrl}
-        onLoadedMetadata={event => {
-          const media = event.currentTarget;
-          const bounds = getVideoLoopBounds(video.teaserStartSeconds, video.teaserEndSeconds, media.duration);
-          if (!bounds) { setTeaserFailed(true); return; }
-          boundsRef.current = bounds;
-          if (bounds.start > 0) media.currentTime = bounds.start;
-          else setTeaserReady(true);
+      {useTeaser && <video
+        ref={teaserRef} className="featured-video-media" muted loop playsInline tabIndex={-1}
+        preload={warm ? 'auto' : 'none'}
+        style={{ opacity: teaserReady && previewActive ? 1 : 0 }}
+        poster={video.imageUrl || undefined} src={sourceAttached ? video.teaserUrl : undefined}
+        onPlaying={() => setTeaserReady(true)}
+        onError={event => {
+          setTeaserReady(false);
+          const managed = new URL(video.teaserUrl, window.location.href).pathname.startsWith('/api/video-media/');
+          if (!reloadAttempt && managed && event.currentTarget.error?.code !== 3) {
+            reloadPending.current = true;
+            setReloadAttempt(1);
+          } else setTeaserFailed(true);
         }}
-        onSeeked={() => setTeaserReady(true)}
-        onEnded={event => {
-          if (!boundsRef.current) return;
-          event.currentTarget.currentTime = boundsRef.current.start;
-          void event.currentTarget.play().catch(() => setTeaserFailed(true));
-        }}
-        onError={() => setTeaserFailed(true)}
       />}
     </div>
     <header className="featured-video-heading">
@@ -89,9 +99,15 @@ function FeaturedVideo({ video }) {
 }
 
 export function Video() {
+  const [intent, setIntent] = useState(false);
   const [featuredVideo, setFeaturedVideo] = useState(null);
   const [source, setSource] = useState("loading");
   const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    const onIntent = () => setIntent(true);
+    document.addEventListener('lah:video-intent', onIntent);
+    return () => document.removeEventListener('lah:video-intent', onIntent);
+  }, []);
   useEffect(() => {
     let mounted = true;
     setSource("loading");
@@ -104,7 +120,7 @@ export function Video() {
   }, [retry]);
 
   return <section id="video" className={`content-section${featuredVideo ? " featured-video-section" : ""}`} aria-label="Video">
-    {featuredVideo ? <FeaturedVideo key={featuredVideo.id} video={featuredVideo} /> : <div className="api-feedback" role={source === "error" ? "alert" : "status"}>
+    {featuredVideo ? <FeaturedVideo key={featuredVideo.id} video={featuredVideo} intent={intent} /> : <div className="api-feedback" role={source === "error" ? "alert" : "status"}>
       {source === "loading" ? "Loading video…" : source === "error" ? "Unable to load video." : "No published video yet."}
       {source === "error" && <button onClick={() => setRetry(n => n + 1)}>Retry</button>}
     </div>}
