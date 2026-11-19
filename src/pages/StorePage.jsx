@@ -1,6 +1,8 @@
+import { CommerceLayout } from '../components/layout/CommerceLayout';
 import React, { useEffect, useState } from "react";
 import { CookieBanner, CustomCursor } from "../components/elements";
-import { Footer, StoreNavbar } from "../components/layout";
+import { Footer } from "../components/layout/Footer";
+import { StoreNavbar } from "../components/layout/StoreNavbar";
 import { useEdgeCursor } from "../hooks";
 import { getCategories, getProducts } from "../services/storeService";
 
@@ -136,3 +138,5 @@ export function StorePage() {
     </div>
   );
 }
+
+export default function StoreRoute() { return <CommerceLayout><StorePage /></CommerceLayout>; }

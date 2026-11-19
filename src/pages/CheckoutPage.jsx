@@ -1,6 +1,8 @@
+import { CommerceLayout } from '../components/layout/CommerceLayout';
 import React, { useEffect, useState } from "react";
 import { CookieBanner } from "../components/elements";
-import { Footer, StoreNavbar } from "../components/layout";
+import { Footer } from "../components/layout/Footer";
+import { StoreNavbar } from "../components/layout/StoreNavbar";
 import { useCart } from "../context";
 import { quoteCheckout } from "../services/checkoutService";
 import { formatPrice } from "../utils/money";
@@ -63,3 +65,5 @@ export function CheckoutPage() {
     </div>
   );
 }
+
+export default function CheckoutRoute() { return <CommerceLayout><CheckoutPage /></CommerceLayout>; }
