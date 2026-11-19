@@ -1,0 +1,106 @@
+[
+  {
+    "name": "before",
+    "mobile": false,
+    "samples": 3,
+    "heroDecodeMs": [
+      308,
+      396,
+      405
+    ],
+    "heroDecodeMedianMs": 396,
+    "heroRequestMedianMs": 265,
+    "heroEndMedianMs": 313,
+    "staticWireBytes": [
+      467972,
+      467972,
+      468081
+    ],
+    "staticWireMedianBytes": 467972,
+    "cmsRequests": 3,
+    "videoAtHero": false,
+    "heroStartsBeforeCSSEnds": [
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "name": "after",
+    "mobile": false,
+    "samples": 3,
+    "heroDecodeMs": [
+      221,
+      162,
+      211
+    ],
+    "heroDecodeMedianMs": 211,
+    "heroRequestMedianMs": 22,
+    "heroEndMedianMs": 53,
+    "staticWireBytes": [
+      341886,
+      341886,
+      341886
+    ],
+    "staticWireMedianBytes": 341886,
+    "cmsRequests": 3,
+    "videoAtHero": false,
+    "heroStartsBeforeCSSEnds": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "name": "before",
+    "mobile": true,
+    "samples": 3,
+    "heroDecodeMs": [
+      3384,
+      3682,
+      3256
+    ],
+    "heroDecodeMedianMs": 3384,
+    "heroRequestMedianMs": 1176,
+    "heroEndMedianMs": 3178,
+    "staticWireBytes": [
+      467969,
+      467972,
+      467972
+    ],
+    "staticWireMedianBytes": 467972,
+    "cmsRequests": 3,
+    "videoAtHero": false,
+    "heroStartsBeforeCSSEnds": [
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "name": "after",
+    "mobile": true,
+    "samples": 3,
+    "heroDecodeMs": [
+      2285,
+      2390,
+      3441
+    ],
+    "heroDecodeMedianMs": 2390,
+    "heroRequestMedianMs": 253,
+    "heroEndMedianMs": 1533,
+    "staticWireBytes": [
+      299174,
+      299174,
+      299174
+    ],
+    "staticWireMedianBytes": 299174,
+    "cmsRequests": 3,
+    "videoAtHero": false,
+    "heroStartsBeforeCSSEnds": [
+      true,
+      true,
+      true
+    ]
+  }
+]

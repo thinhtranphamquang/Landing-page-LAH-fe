@@ -1,7 +1,9 @@
+import { CommerceLayout } from '../components/layout/CommerceLayout';
 import { formatPrice } from "../utils/money";
 import React, { useEffect, useState } from "react";
 import { CookieBanner } from "../components/elements";
-import { Footer, StoreNavbar } from "../components/layout";
+import { Footer } from "../components/layout/Footer";
+import { StoreNavbar } from "../components/layout/StoreNavbar";
 import { useCart } from "../context";
 import { getProductById } from "../services/storeService";
 
@@ -144,3 +146,5 @@ export function ProductPage() {
     </div>
   );
 }
+
+export default function ProductRoute() { return <CommerceLayout><ProductPage /></CommerceLayout>; }
