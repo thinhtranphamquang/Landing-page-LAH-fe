@@ -1,8 +1,11 @@
-import React from "react";
-import { CartSidebar } from "./components/layout";
-import { CartProvider } from "./context";
-import { CheckoutPage, Home, ProductPage, StorePage } from "./pages";
-import { NewsletterActionPage } from "./pages/NewsletterActionPage";
+import React, { lazy } from "react";
+import { Home } from "./pages/Home";
+import { PageBoundary } from "./components/layout/PageBoundary";
+
+const StorePage = lazy(() => import('./pages/StorePage'));
+const ProductPage = lazy(() => import('./pages/ProductPage'));
+const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
+const NewsletterActionPage = lazy(() => import('./pages/NewsletterActionPage').then(module => ({ default: module.NewsletterActionPage })));
 
 export default function App() {
   const pathname =
@@ -11,7 +14,7 @@ export default function App() {
   let page = <Home />;
 
   if (pathname === "/newsletter/confirm" || pathname === "/newsletter/unsubscribe") {
-    return <NewsletterActionPage action={pathname.endsWith('/confirm') ? 'confirm' : 'unsubscribe'} />;
+    return <PageBoundary><NewsletterActionPage action={pathname.endsWith('/confirm') ? 'confirm' : 'unsubscribe'} /></PageBoundary>;
   }
   if (pathname === "/store/checkout") {
     page = <CheckoutPage />;
@@ -21,10 +24,5 @@ export default function App() {
     page = <StorePage />;
   }
 
-  return (
-    <CartProvider>
-      {page}
-      <CartSidebar />
-    </CartProvider>
-  );
+  return <PageBoundary>{page}</PageBoundary>;
 }

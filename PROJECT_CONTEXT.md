@@ -3,7 +3,7 @@
 Cập nhật 19/11/2026 (source nhánh hiệu năng; các mốc cloud bên dưới có ngày riêng). Đây là context hiện hành, thay các mô tả scaffold/mock cũ. Đọc [bàn giao liên repo](docs/PROJECT_HANDOFF.md), [máy mới](docs/NEW_DEVICE_SETUP.md) và [design system](LAH_DESIGN_SYSTEM.md).
 
 
-Đợt hiệu năng 18/11: [thay đổi, kiểm chứng và giới hạn](docs/PERFORMANCE_2026-11-18.md). Video nền dùng clip cắt sẵn, lặp toàn file; bỏ chọn mốc trong Admin. Chưa merge/deploy Production đợt này.
+Đợt hiệu năng 18/11: [thay đổi, kiểm chứng và giới hạn](docs/PERFORMANCE_2026-11-18.md). Video nền dùng clip cắt sẵn, lặp toàn file; bỏ chọn mốc trong Admin. Đợt này đã merge theo snapshot Production trong bàn giao ngày 19/11.
 
 ## Vai trò và source
 
@@ -43,6 +43,10 @@ Không còn `/admin` implementation trong public routing. Vercel SPA rewrite h�
 Store dùng whole VND, DIGITAL/PHYSICAL và AVAILABLE/PRE_ORDER/SOLD_OUT. Cart lưu local chỉ là ý định mua; quote nhận ID/quantity rồi backend tính lại giá/trạng thái. Physical/mixed shippingFee/total chưa có, không tự miễn phí. Checkout/MoMo/IPN đóng 503; chưa order/thanh toán/PDF/email fulfillment. Không phục hồi UI payment mock từ lịch sử.
 
 Newsletter đã lưu server, Resend confirmation và explicit confirm/unsubscribe, Production flow đã được kiểm chứng 06/11. Không campaign hoặc tự kích hoạt người đăng ký; lỗi API phải hiển thị thật.
+
+## Tối ưu tài nguyên 19/11/2026 — chuẩn bị review vào main
+
+Nhánh `codex/landing-resource-loading`, baseline main `ea54f86` có tree giống Production release `35d00c7`. Hero dùng WebP desktop/portrait và preload theo route/viewport trước CSS; `vite.config.js` lấy API origin từ `VITE_API_URL`. Raleway/Epilogue local dùng chung; Inter theo commerce; full OFL đi cùng deploy ở `/licenses/`. App lazy-load Store/Product/Checkout/newsletter action, có loading/error retry; CartProvider thuộc CommerceLayout. `commerce.css` và `newsletter-action.css` đi cùng chunk, CSS dùng chung giữ global. Vercel cache một năm chỉ cho namespace Vite `/assets/fingerprinted/` với hash 8 ký tự và allowlist extension; asset thiếu không rewrite sang HTML. Chi tiết đo/giới hạn ở [báo cáo tài nguyên](docs/PERFORMANCE_2026-11-19.md). Người dùng đã yêu cầu commit/push và PR vào main; chưa merge/deploy Production, không đổi video/CMS/API.
 
 ## Kiểm chứng và deployment
 

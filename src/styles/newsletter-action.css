@@ -1,0 +1,8 @@
+
+.newsletter-action-page { min-height: 100svh; display: grid; place-items: center; padding: 32px 20px; background: var(--color-lime, #e4ff9c); color: var(--color-ink, #202020); }
+.newsletter-action-card { width: min(100%, 580px); padding: clamp(24px, 5vw, 56px); background: var(--color-panel, #f2f2f2); display: grid; gap: 24px; }
+.newsletter-action-card h1 { font-size: clamp(28px, 6vw, 42px); line-height: 1.15; overflow-wrap: anywhere; }
+.newsletter-action-card p { line-height: 1.65; }
+.newsletter-action-brand { font-size: 32px; font-weight: 900; text-decoration: none; color: inherit; }
+.newsletter-action-card a { color: inherit; }
+.newsletter-action-card .action-button { max-width: 100%; white-space: normal; }

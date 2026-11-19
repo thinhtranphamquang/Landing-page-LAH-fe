@@ -1,6 +1,7 @@
 import React, { useCallback, useState } from "react";
 import { CookieBanner } from "../components/elements";
-import { Header, SocialSidebar } from "../components/layout";
+import { Header } from "../components/layout/Header";
+import { SocialSidebar } from "../components/layout/SocialSidebar";
 import { Intro, Music, News, Newsletter, Store, Video } from "../components/sections";
 import { useActiveSection, useSectionSnap } from "../hooks";
 

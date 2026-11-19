@@ -1,3 +1,4 @@
+import '../styles/newsletter-action.css';
 import React, { useRef, useState } from 'react';
 import { applyNewsletterAction } from '../services/newsletterService';
 
