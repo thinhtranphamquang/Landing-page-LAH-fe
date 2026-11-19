@@ -2,7 +2,7 @@
 
 ## Phạm vi và trạng thái
 
-Triển khai theo thứ tự người dùng duyệt: hero/resource hints → font local → lazy route JS/CSS → cache static assets. Nhánh `codex/landing-resource-loading`, baseline FE main `ea54f86` (tree giống Production release `35d00c7`). Ngày 19/11 người dùng đã yêu cầu commit/push và PR vào main; đợt này chưa merge/deploy Production. BE/Admin chỉ đồng bộ `PROJECT_HANDOFF.md` và `NEW_DEVICE_SETUP.md`.
+Triển khai theo thứ tự người dùng duyệt: hero/resource hints → font local → lazy route JS/CSS → cache static assets. Nhánh `codex/landing-resource-loading`, baseline FE main `ea54f86` (tree giống Production release `35d00c7`). Đã push và tạo [FE PR21](https://github.com/thinhtranphamquang/Landing-page-LAH-fe/pull/21) vào main theo yêu cầu ngày 19/11; đợt này chưa merge/deploy Production. BE/Admin chỉ đồng bộ `PROJECT_HANDOFF.md` và `NEW_DEVICE_SETUP.md`.
 
 Giữ thiết kế, crop, typography, CMS contract, cart, newsletter explicit actions và video guards. Không sửa CMS thật, API/backend, private storage, schema, payment hoặc gửi email. Video public đã audit vẫn 27,831,858 bytes; đợt này không thay file đó.
 
@@ -56,7 +56,9 @@ Snapshot kết quả gọn được track tại `reports/PERFORMANCE_RESOURCE_20
 
 Mở local [bản trước](http://127.0.0.1:4190/) và [bản sau](http://127.0.0.1:4191/) khi hai server còn chạy. Reload ở DevTools Disable cache để so lần đầu; kiểm tra Home và các section, Store/cart/checkout và font trên mobile. Proxy chỉ đọc public content; newsletter/quote thao tác ghi không được gửi tới cloud từ preview này.
 
-Sau khi tạo PR: trên Vercel Preview kiểm tra header một JS/CSS/WOFF2/WebP có hash; HTML phải tiếp tục revalidate, asset thiếu trả 404, các deep link vẫn 200. Đo cold/repeat visit trên Preview, Chrome mobile throttle và điện thoại thật; chỉ sau đó merge theo FE main → release. Không triển khai CMS derivatives, aggregate API hoặc prerender trong đợt này.
+Sau khi tạo PR đã kiểm tra HTTP trên Vercel Preview tại commit runtime `bae561f`: JS/CSS/WOFF2/WebP có hash trả 200 với `public, max-age=31536000, immutable`; Home, `/store/checkout` và `/newsletter/confirm` trả HTML 200 với `public, max-age=0, must-revalidate`; asset thiếu trả 404 text/plain, không bị rewrite sang HTML. URL asset thiếu vẫn mang header immutable theo namespace. Bằng chứng: [Preview headers](reports/PREVIEW_RESOURCE_HEADERS_2026-11-19.json). Commit bàn giao sau đó chỉ đổi tài liệu.
+
+Chưa đo cold/repeat visit hoặc điện thoại thật trên Preview; cần nghiệm thu các phần đó trước Production, theo FE main → release. Không triển khai CMS derivatives, aggregate API hoặc prerender trong đợt này.
 
 ## Quyết định trong quá trình thực hiện
 

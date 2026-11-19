@@ -1,0 +1,57 @@
+{
+  "checkedAt": "2026-11-19",
+  "environment": "Vercel Preview",
+  "sourceCommit": "bae561f744bb7252cf215fec9de4606e5c07a100",
+  "deploymentHost": "landing-page-lah-jm0boy9hs-2709tbbs-projects.vercel.app",
+  "checks": [
+    {
+      "path": "/",
+      "status": 200,
+      "cache": "public, max-age=0, must-revalidate",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "path": "/store/checkout",
+      "status": 200,
+      "cache": "public, max-age=0, must-revalidate",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "path": "/assets/fingerprinted/index-BqxYN2PO.js",
+      "status": 200,
+      "cache": "public, max-age=31536000, immutable",
+      "type": "application/javascript; charset=utf-8"
+    },
+    {
+      "path": "/assets/fingerprinted/index-Cqs2Od7-.css",
+      "status": 200,
+      "cache": "public, max-age=31536000, immutable",
+      "type": "text/css; charset=utf-8"
+    },
+    {
+      "path": "/assets/fingerprinted/missing-12345678.js",
+      "status": 404,
+      "cache": "public, max-age=31536000, immutable",
+      "type": "text/plain; charset=utf-8"
+    },
+    {
+      "path": "/assets/fingerprinted/artist-intro-portrait-o-3Xmf6n.webp",
+      "status": 200,
+      "cache": "public, max-age=31536000, immutable",
+      "type": "image/webp"
+    },
+    {
+      "path": "/newsletter/confirm",
+      "status": 200,
+      "cache": "public, max-age=0, must-revalidate",
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "path": "/assets/fingerprinted/raleway-latin-CSF1BaNN.woff2",
+      "status": 200,
+      "cache": "public, max-age=31536000, immutable",
+      "type": "font/woff2"
+    }
+  ],
+  "scope": "Authenticated read-only HTTP checks; no live CMS writes. Documentation-only follow-up commits do not change the verified runtime."
+}
