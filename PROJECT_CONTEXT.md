@@ -44,9 +44,9 @@ Store dùng whole VND, DIGITAL/PHYSICAL và AVAILABLE/PRE_ORDER/SOLD_OUT. Cart l
 
 Newsletter đã lưu server, Resend confirmation và explicit confirm/unsubscribe, Production flow đã được kiểm chứng 06/11. Không campaign hoặc tự kích hoạt người đăng ký; lỗi API phải hiển thị thật.
 
-## Tối ưu tài nguyên 19/11/2026 — PR vào main
+## Tối ưu tài nguyên 19/11/2026 — đã merge tính năng, bổ sung tài liệu
 
-Nhánh `codex/landing-resource-loading`, baseline main `ea54f86` có tree giống Production release `35d00c7`. Hero dùng WebP desktop/portrait và preload theo route/viewport trước CSS; `vite.config.js` lấy API origin từ `VITE_API_URL`. Raleway/Epilogue local dùng chung; Inter theo commerce; full OFL đi cùng deploy ở `/licenses/`. App lazy-load Store/Product/Checkout/newsletter action, có loading/error retry; CartProvider thuộc CommerceLayout. `commerce.css` và `newsletter-action.css` đi cùng chunk, CSS dùng chung giữ global. Vercel cache một năm chỉ cho namespace Vite `/assets/fingerprinted/` với hash 8 ký tự và allowlist extension; asset thiếu không rewrite sang HTML. Chi tiết đo/giới hạn ở [báo cáo tài nguyên](docs/PERFORMANCE_2026-11-19.md). Đã push và tạo [FE PR21](https://github.com/thinhtranphamquang/Landing-page-LAH-fe/pull/21) vào main; chưa merge/deploy Production, không đổi video/CMS/API.
+Nhánh `codex/landing-resource-loading`, baseline main `ea54f86` có tree giống Production release `35d00c7`. Hero dùng WebP desktop/portrait và preload theo route/viewport trước CSS; `vite.config.js` lấy API origin từ `VITE_API_URL`. Raleway/Epilogue local dùng chung; Inter theo commerce; full OFL đi cùng deploy ở `/licenses/`. App lazy-load Store/Product/Checkout/newsletter action, có loading/error retry; CartProvider thuộc CommerceLayout. `commerce.css` và `newsletter-action.css` đi cùng chunk, CSS dùng chung giữ global. Vercel cache một năm chỉ cho namespace Vite `/assets/fingerprinted/` với hash 8 ký tự và allowlist extension; asset thiếu không rewrite sang HTML. Chi tiết đo/giới hạn ở [báo cáo tài nguyên](docs/PERFORMANCE_2026-11-19.md). Người dùng đã merge [FE PR21](https://github.com/thinhtranphamquang/Landing-page-LAH-fe/pull/21), Git xác nhận main 463f1fa/release a27bc24. Phần bàn giao/bằng chứng Preview được gửi bằng PR tài liệu bổ sung. Không đổi video/CMS/API.
 
 ## Kiểm chứng và deployment
 

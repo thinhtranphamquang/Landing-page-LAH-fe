@@ -2,7 +2,7 @@
 
 ## Phạm vi và trạng thái
 
-Triển khai theo thứ tự người dùng duyệt: hero/resource hints → font local → lazy route JS/CSS → cache static assets. Nhánh `codex/landing-resource-loading`, baseline FE main `ea54f86` (tree giống Production release `35d00c7`). Đã push và tạo [FE PR21](https://github.com/thinhtranphamquang/Landing-page-LAH-fe/pull/21) vào main theo yêu cầu ngày 19/11; đợt này chưa merge/deploy Production. BE/Admin chỉ đồng bộ `PROJECT_HANDOFF.md` và `NEW_DEVICE_SETUP.md`.
+Triển khai theo thứ tự người dùng duyệt: hero/resource hints → font local → lazy route JS/CSS → cache static assets. Nhánh `codex/landing-resource-loading`, baseline FE main `ea54f86` (tree giống Production release `35d00c7`). Đã push; người dùng đã merge [FE PR21](https://github.com/thinhtranphamquang/Landing-page-LAH-fe/pull/21) trong lượt bàn giao ngày 19/11. Git xác nhận main 463f1fa/release a27bc24; phần tài liệu/bằng chứng Preview sau commit tính năng được gửi qua PR bổ sung. BE/Admin chỉ đồng bộ `PROJECT_HANDOFF.md` và `NEW_DEVICE_SETUP.md`.
 
 Giữ thiết kế, crop, typography, CMS contract, cart, newsletter explicit actions và video guards. Không sửa CMS thật, API/backend, private storage, schema, payment hoặc gửi email. Video public đã audit vẫn 27,831,858 bytes; đợt này không thay file đó.
 
@@ -58,12 +58,12 @@ Mở local [bản trước](http://127.0.0.1:4190/) và [bản sau](http://127.0
 
 Sau khi tạo PR đã kiểm tra HTTP trên Vercel Preview tại commit runtime `bae561f`: JS/CSS/WOFF2/WebP có hash trả 200 với `public, max-age=31536000, immutable`; Home, `/store/checkout` và `/newsletter/confirm` trả HTML 200 với `public, max-age=0, must-revalidate`; asset thiếu trả 404 text/plain, không bị rewrite sang HTML. URL asset thiếu vẫn mang header immutable theo namespace. Bằng chứng: [Preview headers](reports/PREVIEW_RESOURCE_HEADERS_2026-11-19.json). Commit bàn giao sau đó chỉ đổi tài liệu.
 
-Chưa đo cold/repeat visit hoặc điện thoại thật trên Preview; cần nghiệm thu các phần đó trước Production, theo FE main → release. Không triển khai CMS derivatives, aggregate API hoặc prerender trong đợt này.
+Chưa đo cold/repeat visit hoặc điện thoại thật trên Preview. Người dùng đã tự merge main/release trong lượt bàn giao; các phần nghiệm thu này vẫn chưa được chứng minh bởi báo cáo. Không triển khai CMS derivatives, aggregate API hoặc prerender trong đợt này.
 
 ## Quyết định trong quá trình thực hiện
 
 - Dùng checkout sạch hiện tại và nhánh mới, giữ các preview/QA cũ; không tạo thêm worktree. Chỉ một luồng implementation nên không có xung đột file với worker khác.
-- Lượt triển khai giữ thay đổi local để người dùng kiểm tra; lượt bàn giao tiếp theo đã được yêu cầu commit/push/PR. Chưa có lợi ích trên Production cho đến khi được đưa qua main/release.
+- Lượt triển khai giữ thay đổi local để người dùng kiểm tra; lượt bàn giao tiếp theo đã được yêu cầu commit/push/PR. Sau đó người dùng đã merge main/release; các số đo trong báo cáo vẫn là benchmark local/Preview, không được đổi nhãn thành số đo Production.
 - Giữ toàn bộ Epilogue dùng chung thay vì subset logo riêng, vì tiêu đề newsletter cũng dùng font này. Đổi lại giữ payload font cũ để bảo toàn typography.
 - Sửa riêng cấu hình preview sang API URL tuyệt đối; không mở rộng scope sửa resolver API. Cố định CMS trong phép đo để so FE công bằng; đổi lại kết quả không dự đoán latency backend/Production.
 
