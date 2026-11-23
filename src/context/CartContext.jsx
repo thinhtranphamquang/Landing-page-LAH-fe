@@ -90,6 +90,7 @@ export function CartProvider({ children }) {
       increaseItem,
       decreaseItem,
       removeItem,
+      clearCart: () => setItems([]),
       openCart: () => setIsCartOpen(true),
       closeCart: () => setIsCartOpen(false),
     }),
