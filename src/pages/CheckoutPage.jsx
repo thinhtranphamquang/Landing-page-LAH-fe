@@ -6,7 +6,7 @@ import { Footer } from "../components/layout/Footer";
 import { StoreNavbar } from "../components/layout/StoreNavbar";
 import { useCart } from "../context";
 import { getOrderStatus, quoteCheckout, submitCheckout } from "../services/checkoutService";
-import { attemptKey, clearPendingOrder, isFinalStatus, loadPendingOrder, POLL_INTERVAL_MS, savePendingOrder, shouldPoll } from "../utils/checkoutSession";
+import { attemptKey, clearPendingOrder, isFinalStatus, loadPendingOrder, POLL_INTERVAL_MS, resetAttempt, savePendingOrder, shouldPoll } from "../utils/checkoutSession";
 import { formatPrice } from "../utils/money";
 
 const session = () => { try { return window.sessionStorage; } catch { return null; } };
@@ -15,7 +15,7 @@ const RESULT_COPY = {
   PAID: ["Payment received", "Thank you! We are emailing your download links now. Check your inbox (and spam folder) in a few minutes."],
   FULFILLED: ["Payment received", "Thank you! Your download links have been emailed. Check your inbox (and spam folder)."],
   NEEDS_REVIEW: ["We received a payment that needs a quick check", "The amount or timing did not match this order exactly. Our team will review it and email you. Please do not pay again."],
-  EXPIRED: ["This QR code has expired", "No payment was recorded for this order. If you already paid, please do not pay again — contact us with your order code."],
+  EXPIRED: ["This QR code has expired", "If you already paid, please do not pay again: we will email your products as soon as the payment is confirmed. Otherwise you can start a new payment."],
   PAYMENT_INIT_FAILED: ["Payment could not start", "No money was taken. Please try again."],
   REFUNDED: ["Order refunded", "This order was refunded."],
   CANCELLED: ["Order cancelled", "This order was cancelled."],
@@ -29,17 +29,22 @@ function useOrderStatus(pending, onFinal) {
     if (!pending) return undefined;
     let active = true, timer = 0;
     const started = Date.now();
+    let expiredAt;
     setStatus(pending.order.status);
     const tick = async () => {
       if (!active) return;
       if (document.hidden) { timer = window.setTimeout(tick, POLL_INTERVAL_MS); return; }
       const result = await getOrderStatus(pending.order.orderId, pending.token);
       if (!active) return;
+      let latest = 'PENDING_PAYMENT';
       if (result.ok) {
-        setStatus(result.status);
-        if (isFinalStatus(result.status)) { finalRef.current(result.status); return; }
+        latest = result.status;
+        setStatus(latest);
+        if (latest === 'EXPIRED' && expiredAt === undefined) expiredAt = Date.now();
+        if (isFinalStatus(latest)) { finalRef.current(latest); return; }
       } else if (result.code === 'ORDER_NOT_FOUND') { finalRef.current('ORDER_NOT_FOUND'); return; }
-      if (shouldPoll({ status: result.ok ? result.status : 'PENDING_PAYMENT', hidden: false, startedAt: started, now: Date.now() })) timer = window.setTimeout(tick, POLL_INTERVAL_MS);
+      if (shouldPoll({ status: latest, hidden: false, startedAt: started, now: Date.now(), expiredAt })) timer = window.setTimeout(tick, POLL_INTERVAL_MS);
+      else if (['PAID', 'EXPIRED'].includes(latest)) finalRef.current(latest);
     };
     timer = window.setTimeout(tick, POLL_INTERVAL_MS);
     const resume = () => { if (!document.hidden) { window.clearTimeout(timer); void tick(); } };
@@ -66,6 +71,8 @@ export function CheckoutPage() {
     if (['PAID', 'FULFILLED', 'NEEDS_REVIEW'].includes(final)) clearCart();
     clearPendingOrder(session()); setPending(null);
   });
+  const paidNow = pending && ['PAID', 'FULFILLED'].includes(status);
+  useEffect(() => { if (paidNow) clearCart(); }, [paidNow]);
   useEffect(() => {
     let active = true;
     setState({ cartKey, loading: true });
@@ -93,7 +100,10 @@ export function CheckoutPage() {
     const key = storage ? attemptKey(storage, cartKey) : crypto.randomUUID();
     const response = await submitCheckout({ items, customer: { email: form.email, fullName: form.fullName }, idempotencyKey: key });
     setSubmitting(false);
-    if (!response.ok) { setSubmitError(response); if (response.code === 'CART_CHANGED') setAttempt(value => value + 1); return; }
+    if (!response.ok) {
+      if (storage && ['QR_UNAVAILABLE', 'INVALID_RESPONSE'].includes(response.code)) resetAttempt(storage);
+      setSubmitError(response); if (response.code === 'CART_CHANGED') setAttempt(value => value + 1); return;
+    }
     if (storage) savePendingOrder(storage, cartKey, key, response.order);
     setPending({ token: key, order: response.order });
   };
@@ -120,7 +130,13 @@ export function CheckoutPage() {
             {result.orderCode && <p>Order code: <strong>{result.orderCode}</strong></p>}
             {['EXPIRED', 'PAYMENT_INIT_FAILED'].includes(result.status) && items.length > 0 && <button type="button" className="checkout-continue-button" onClick={() => { setResult(null); setAttempt(v => v + 1); }}>Start a new payment</button>}
           </div>}
-          {pending && !result && <VietQrPayment order={pending.order} status={status} />}
+          {pending && !result && (['PAID', 'FULFILLED', 'EXPIRED'].includes(status) ? <div className="checkout-payment-panel" role="status" aria-live="polite">
+            <h2>{RESULT_COPY[status][0]}</h2><p>{RESULT_COPY[status][1]}</p><p>Order code: <strong>{pending.order.orderCode}</strong></p>
+            {status === 'EXPIRED' && <>
+              <p>This page keeps checking for a few more minutes.</p>
+              <button type="button" className="checkout-continue-button" onClick={() => { clearPendingOrder(session()); setPending(null); setAttempt(v => v + 1); }}>I have not paid — start a new payment</button>
+            </>}
+          </div> : <VietQrPayment order={pending.order} status={status} />)}
           {!pending && !result && <>
             {current.loading && items.length > 0 && <p role="status">Checking latest prices and availability…</p>}
             {!current.loading && current.message && <div role="alert">

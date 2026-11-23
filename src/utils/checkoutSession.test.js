@@ -27,10 +27,28 @@ test('pending order survives reload for the same cart only; corrupt or throwing 
 });
 
 test('polling stops on final statuses, hidden tabs and after the time limit', () => {
-  for (const s of ['PAID', 'FULFILLED', 'EXPIRED', 'PAYMENT_INIT_FAILED', 'NEEDS_REVIEW', 'REFUNDED', 'CANCELLED']) assert.equal(isFinalStatus(s), true, s);
+  for (const s of ['FULFILLED', 'PAYMENT_INIT_FAILED', 'NEEDS_REVIEW', 'REFUNDED', 'CANCELLED']) assert.equal(isFinalStatus(s), true, s);
   assert.equal(isFinalStatus('PENDING_PAYMENT'), false);
   assert.equal(shouldPoll({status: 'PENDING_PAYMENT', hidden: false, startedAt: 0, now: 1000}), true);
   assert.equal(shouldPoll({status: 'PENDING_PAYMENT', hidden: true, startedAt: 0, now: 1000}), false);
-  assert.equal(shouldPoll({status: 'PAID', hidden: false, startedAt: 0, now: 1000}), false);
+  assert.equal(shouldPoll({status: 'CANCELLED', hidden: false, startedAt: 0, now: 1000}), false);
   assert.equal(shouldPoll({status: 'PENDING_PAYMENT', hidden: false, startedAt: 0, now: POLL_LIMIT_MS + 1}), false);
+});
+
+test('fix: resetAttempt makes the next submit use a new Idempotency-Key for the same cart', async () => {
+  const {resetAttempt} = await import('./checkoutSession.js');
+  const s = memory();
+  assert.equal(attemptKey(s, 'cart-A', () => 'k1'), 'k1');
+  resetAttempt(s);
+  assert.equal(attemptKey(s, 'cart-A', () => 'k2'), 'k2');
+  assert.doesNotThrow(() => resetAttempt({removeItem() { throw new Error('blocked'); }}));
+});
+
+test('fix: polling continues after EXPIRED for a grace window and after PAID until delivery is confirmed', async () => {
+  const {EXPIRED_GRACE_MS} = await import('./checkoutSession.js');
+  assert.equal(shouldPoll({status: 'EXPIRED', hidden: false, startedAt: 0, now: 60_000, expiredAt: 30_000}), true);
+  assert.equal(shouldPoll({status: 'EXPIRED', hidden: false, startedAt: 0, now: 30_000 + EXPIRED_GRACE_MS + 1, expiredAt: 30_000}), false);
+  assert.equal(shouldPoll({status: 'PAID', hidden: false, startedAt: 0, now: 60_000}), true);
+  assert.equal(shouldPoll({status: 'FULFILLED', hidden: false, startedAt: 0, now: 60_000}), false);
+  assert.equal(isFinalStatus('PAID'), false); assert.equal(isFinalStatus('EXPIRED'), false);
 });
