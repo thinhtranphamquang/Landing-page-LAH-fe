@@ -15,7 +15,7 @@ Repo này phụ trách landing/store/cart/checkout public và newsletter action 
 - Hero không hiện tên/OFFICIAL SITE/Explore; giữ H1 accessibility. Video nền native MP4/WebM muted lặp toàn bộ clip cắt sẵn trước upload; không YouTube iframe nền/Pause. Full YouTube chỉ trong Play modal. Reduced motion và offscreen/hidden/modal guards phải giữ.
 - CMS chỉ Published; không dùng mock/localStorage sample để che lỗi API. Music Stream/MV/Shop độc lập. Không dùng clip QA hoặc tài sản Fuji Kaze làm nội dung Production.
 - Env đúng là `VITE_API_URL` có `/api`, không VITE_API_BASE_URL. Không DB/service-role/Resend secret trong Vite. Không ghi đè `.env` đã có hoặc in secret.
-- Checkout mới quote; không bật payment, giả đơn hàng hoặc giao PDF. Không gửi email thử/đổi CMS thật chỉ để smoke test.
+- Checkout VietQR (form, QR, poll trạng thái) chỉ hoạt động khi BE bật `CHECKOUT_ENABLED`; FE không tự bật payment, không giả đơn hàng/thanh toán và không giao PDF từ trình duyệt (chỉ email do BE gửi sau khi xác nhận tiền). Không gửi email thử/đổi CMS thật chỉ để smoke test.
 - Kiểm tra Git status/HEAD/diff trước; fetch khi đối chiếu remote. Không reset/clean/stash thay đổi người dùng. Nhánh mới `claude/` (nhánh cũ trước 23/11 dùng `codex/`), stage explicit file đúng phạm vi. Production FE dùng release; không tự merge/deploy từ checklist.
 
 ## Kiểm chứng và bàn giao
