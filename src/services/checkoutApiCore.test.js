@@ -69,3 +69,10 @@ test('sepay: quote keeps only known payment methods', async () => {
   const r = await api.quoteCheckout([{id: 'a', quantity: 1}]);
   assert.deepEqual(r.quote.paymentMethods, [{id: 'VIETQR', label: 'VietQR'}, {id: 'SEPAY', label: 'SePay'}]);
 });
+
+test('quote resolves uploaded product images against the API origin and leaves other URLs alone', async () => {
+  const items = [{id: 'a', imageUrl: '/api/media/11111111-1111-4111-8111-111111111111.png'}, {id: 'b', imageUrl: 'https://cdn.example.com/b.jpg'}, {id: 'c', imageUrl: '/assets/c.jpg'}];
+  const api = createCheckoutApi({defaults: {baseURL: 'https://api.leeanhhuy.com/api'}, post: async () => ({data: {currency: 'VND', items, checkoutAvailable: true}})});
+  const r = await api.quoteCheckout([{id: 'a', quantity: 1}]);
+  assert.deepEqual(r.quote.items.map(i => i.imageUrl), ['https://api.leeanhhuy.com/api/media/11111111-1111-4111-8111-111111111111.png', 'https://cdn.example.com/b.jpg', '/assets/c.jpg']);
+});

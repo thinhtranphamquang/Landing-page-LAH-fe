@@ -20,12 +20,15 @@ function validOrder(o) {
 }
 
 export function createCheckoutApi(apiClient) {
+  // Uploaded product images come back as API-relative paths; the site lives on another origin.
+  const quoteItem = item => typeof item?.imageUrl === 'string' && item.imageUrl.startsWith('/api/media/')
+    ? { ...item, imageUrl: new URL(item.imageUrl, apiClient.defaults?.baseURL || 'http://localhost:3001/api').href } : item;
   const quoteCheckout = async (items) => {
     try {
       const { data } = await apiClient.post('/checkout/quote', { items: items.map(item => ({ productId: item.id, quantity: item.quantity })) });
       if (data?.currency !== 'VND' || !Array.isArray(data.items) || typeof data.checkoutAvailable !== 'boolean') throw new Error('Invalid quote');
       const paymentMethods = Array.isArray(data.paymentMethods) ? data.paymentMethods.filter(m => PAYMENT_METHODS.includes(m?.id) && typeof m.label === 'string').map(m => ({ id: m.id, label: m.id === 'SEPAY' ? 'SePay' : 'VietQR' })) : [];
-      return { ok: true, quote: { ...data, paymentMethods } };
+      return { ok: true, quote: { ...data, items: data.items.map(quoteItem), paymentMethods } };
     } catch (error) {
       return { ok: false, message: error.response?.data?.code === 'CART_CHANGED' ? 'Some items are no longer available. Return to your cart and remove them.' : 'Unable to check the latest prices and availability. Please retry.', unavailableIds: error.response?.data?.unavailableIds || [] };
     }
