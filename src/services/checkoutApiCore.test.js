@@ -23,7 +23,7 @@ test('submitCheckout sends Idempotency-Key header and never sends prices',async(
   let call;
   const api=createCheckoutApi({post:async(path,body,config)=>{call={path,body,config};return {status:201,data:ORDER};}});
   const result=await api.submitCheckout({items:[{id:'pdf',quantity:2,price:1,title:'Spoof'}],customer:{email:' Fan@Example.com ',fullName:' Fan '},idempotencyKey:'5b8f6c1e-2a4d-4f7a-9c3e-1d2b3a4c5d6e'});
-  assert.deepEqual(result,{ok:true,order:ORDER});
+  assert.deepEqual(result,{ok:true,order:{...ORDER,paymentMethod:'VIETQR'}});
   assert.deepEqual(call,{path:'/checkout',body:{items:[{productId:'pdf',quantity:2}],customer:{email:'Fan@Example.com',fullName:'Fan'},acceptTerms:true},config:{headers:{'Idempotency-Key':'5b8f6c1e-2a4d-4f7a-9c3e-1d2b3a4c5d6e'}}});
 });
 test('maps 503 CHECKOUT_NOT_READY, 409 PHYSICAL_NOT_SUPPORTED, 502 QR_UNAVAILABLE to user messages',async()=>{
@@ -50,4 +50,22 @@ test('getOrderStatus sends the token as a query param and treats 404 as not foun
   assert.deepEqual(missing,{ok:false,code:'ORDER_NOT_FOUND'});
   const bad=await createCheckoutApi({get:async()=>({data:{status:'WHATEVER'}})}).getOrderStatus('a','b');
   assert.equal(bad.ok,false);
+});
+
+test('sepay: submitCheckout sends the chosen paymentMethod and accepts SEPAY orders', async () => {
+  let call;
+  const api = createCheckoutApi({post: async (path, body, config) => { call = {path, body, config}; return {status: 201, data: {...ORDER, paymentMethod: 'SEPAY'}}; }});
+  const r = await api.submitCheckout({items: [{id: 'pdf', quantity: 1}], customer: {email: 'a@b.co', fullName: 'A'}, idempotencyKey: 'k', paymentMethod: 'SEPAY'});
+  assert.equal(r.ok, true); assert.equal(r.order.paymentMethod, 'SEPAY');
+  assert.equal(call.body.paymentMethod, 'SEPAY');
+  const bad = await createCheckoutApi({post: async () => ({status: 201, data: {...ORDER, paymentMethod: 'PAYPAL'}})}).submitCheckout({items: [{id: 'pdf', quantity: 1}], customer: {email: 'a@b.co', fullName: 'A'}, idempotencyKey: 'k'});
+  assert.equal(bad.ok, false);
+  const unavailable = await createCheckoutApi({post: async () => { throw {response: {status: 409, data: {code: 'PAYMENT_METHOD_UNAVAILABLE'}}}; }}).submitCheckout({items: [{id: 'a', quantity: 1}], customer: {email: 'a@b.co', fullName: 'A'}, idempotencyKey: 'k', paymentMethod: 'SEPAY'});
+  assert.equal(unavailable.code, 'PAYMENT_METHOD_UNAVAILABLE'); assert.match(unavailable.message, /another payment method/i);
+});
+
+test('sepay: quote keeps only known payment methods', async () => {
+  const api = createCheckoutApi({post: async () => ({data: {currency: 'VND', items: [], checkoutAvailable: true, paymentMethods: [{id: 'VIETQR', label: 'VietQR'}, {id: 'SEPAY', label: 'SePay'}, {id: 'X', label: '<b>'}]}})});
+  const r = await api.quoteCheckout([{id: 'a', quantity: 1}]);
+  assert.deepEqual(r.quote.paymentMethods, [{id: 'VIETQR', label: 'VietQR'}, {id: 'SEPAY', label: 'SePay'}]);
 });
