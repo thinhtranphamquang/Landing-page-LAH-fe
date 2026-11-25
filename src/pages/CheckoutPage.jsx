@@ -63,6 +63,7 @@ export function CheckoutPage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(null);
   const [result, setResult] = useState(null);
+  const [method, setMethod] = useState("");
   const cartKey = JSON.stringify(items.map(item => [item.id, item.quantity]));
   const [pending, setPending] = useState(() => (session() ? loadPendingOrder(session(), cartKey) : null));
   const status = useOrderStatus(pending, final => {
@@ -82,6 +83,9 @@ export function CheckoutPage() {
   }, [cartKey, attempt]);
   const current = state.cartKey === cartKey ? state : { loading: true };
   const quote = current.ok ? current.quote : null;
+  const methods = quote?.paymentMethods || [];
+  const chosenMethod = methods.some(m => m.id === method) ? method : methods[0]?.id;
+  const chosenLabel = methods.find(m => m.id === chosenMethod)?.label || "QR";
 
   const validate = () => {
     const next = {};
@@ -97,8 +101,8 @@ export function CheckoutPage() {
     if (submitting || !validate()) return;
     setSubmitting(true); setSubmitError(null);
     const storage = session();
-    const key = storage ? attemptKey(storage, cartKey) : crypto.randomUUID();
-    const response = await submitCheckout({ items, customer: { email: form.email, fullName: form.fullName }, idempotencyKey: key });
+    const key = storage ? attemptKey(storage, `${cartKey}|${chosenMethod}`) : crypto.randomUUID();
+    const response = await submitCheckout({ items, customer: { email: form.email, fullName: form.fullName }, idempotencyKey: key, paymentMethod: chosenMethod });
     setSubmitting(false);
     if (!response.ok) {
       if (storage && ['QR_UNAVAILABLE', 'INVALID_RESPONSE'].includes(response.code)) resetAttempt(storage);
@@ -150,7 +154,14 @@ export function CheckoutPage() {
             </p>}
             {canPay && <form className="checkout-form" onSubmit={submit} noValidate aria-labelledby="checkout-details-title">
               <h2 id="checkout-details-title" className="sr-only">Your details</h2>
-              <p className="checkout-digital-note">Digital products are delivered by email after your VietQR payment is confirmed. Use an email address you can open now.</p>
+              <p className="checkout-digital-note">Digital products are delivered by email after your bank transfer is confirmed. Use an email address you can open now.</p>
+              {methods.length > 1 && <fieldset className="checkout-methods" disabled={submitting}>
+                <legend>Payment method</legend>
+                {methods.map(m => <label key={m.id} className="checkout-method">
+                  <input type="radio" name="paymentMethod" value={m.id} checked={chosenMethod === m.id} onChange={() => setMethod(m.id)} />
+                  <span><strong>{m.label}</strong><small>Bank transfer by QR code</small></span>
+                </label>)}
+              </fieldset>}
               {field("email", "Email", "email", "email")}
               {field("confirmEmail", "Confirm email", "email", "email")}
               {field("fullName", "Full name", "text", "name")}
@@ -164,7 +175,7 @@ export function CheckoutPage() {
                 <p className="checkout-error">{submitError.message}</p>
                 {submitError.unavailableIds?.map(id => <button type="button" key={id} className="checkout-continue-button" onClick={() => removeItem(id)}>Remove {items.find(item => item.id === id)?.title || id}</button>)}
               </div>}
-              <button type="submit" className="checkout-continue-button" disabled={submitting}>{submitting ? "Creating VietQR payment…" : `Pay ${formatPrice(quote.total)} with VietQR`}</button>
+              <button type="submit" className="checkout-continue-button" disabled={submitting}>{submitting ? `Creating ${chosenLabel} payment…` : `Pay ${formatPrice(quote.total)} with ${chosenLabel}`}</button>
             </form>}
             {quote && <button type="button" className="checkout-continue-button" onClick={() => setAttempt(value => value + 1)}>Refresh prices</button>}
           </>}

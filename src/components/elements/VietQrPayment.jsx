@@ -27,7 +27,8 @@ function CopyRow({ label, value, display = value }) {
   );
 }
 
-// QR is drawn locally from VietQR's EMVCo string: no third-party image service sees the order.
+// QR is drawn locally from the NAPAS/EMVCo string: no third-party image service sees the order.
+const BRAND = { VIETQR: "VietQR", SEPAY: "SePay" };
 export function VietQrPayment({ order, status }) {
   const [qr, setQr] = useState("");
   const [qrError, setQrError] = useState(false);
@@ -42,13 +43,13 @@ export function VietQrPayment({ order, status }) {
   return (
     <section className="checkout-payment-panel vietqr-panel" aria-labelledby="vietqr-title">
       <header>
-        <p className="vietqr-brand" aria-label="Paid with VietQR">VietQR</p>
+        <p className="vietqr-brand" aria-label={`Paid with ${BRAND[order.paymentMethod] || "VietQR"}`}>{BRAND[order.paymentMethod] || "VietQR"}</p>
         <h2 id="vietqr-title">Scan to pay</h2>
         <p>Open your banking app, scan the code and confirm. Keep this page open — it updates automatically when the payment arrives.</p>
       </header>
       <div className="vietqr-body">
         <div className="vietqr-code">
-          {qr && <img src={qr} width="280" height="280" alt={`VietQR code to pay ${formatPrice(order.amount)} for order ${order.orderCode}`} />}
+          {qr && <img src={qr} width="280" height="280" alt={`QR code to pay ${formatPrice(order.amount)} for order ${order.orderCode}`} />}
           {!qr && !qrError && <p role="status">Preparing QR code…</p>}
           {qrError && <p className="checkout-error" role="alert">Could not draw the QR code. Transfer manually with the details below.</p>}
           <p className="vietqr-timer" aria-live="off">Expires in <strong>{countdown}</strong></p>
