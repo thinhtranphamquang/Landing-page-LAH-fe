@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createContentApi } from './contentApiCore.js';
+import { isDirectVideoUrl } from '../utils/media.js';
 
 test('landing sections share concurrent collection requests without sharing pagination', async () => {
   const calls = [];
@@ -64,4 +65,25 @@ test('published artwork and independent music destinations survive API mapping',
   assert.equal(feed.items.find(item=>item.type==='NEWS').imageUrl,'https://api.leeanhhuy.com/api/media/image.webp');
   delete music.youtubeUrl;
   assert.equal((await api.getNewsCarousel()).items.find(item=>item.type==='MUSIC').viewMoreUrl,'');
+});
+
+test('absolute public CDN media URLs pass through unchanged while API media paths are absolutized', async () => {
+  const cdn = 'https://abcdefgh.supabase.co/storage/v1/object/public/lah-public-media';
+  const api = createContentApi({
+    defaults: { baseURL: 'https://api.example.test/api' },
+    get: async () => ({ data: [{
+      id: 'v1', title: 'Video', status: 'Published',
+      imageUrl: `${cdn}/11111111-1111-1111-1111-111111111111.webp`,
+      teaserUrl: `${cdn}/22222222-2222-2222-2222-222222222222.mp4`,
+    }, {
+      id: 'v2', title: 'Unsynced', status: 'Published',
+      imageUrl: '/api/media/abc', teaserUrl: '/api/video-media/def',
+    }] }),
+  });
+  const { items } = await api.getVideos();
+  assert.equal(items[0].imageUrl, `${cdn}/11111111-1111-1111-1111-111111111111.webp`);
+  assert.equal(items[0].teaserUrl, `${cdn}/22222222-2222-2222-2222-222222222222.mp4`);
+  assert.equal(isDirectVideoUrl(items[0].teaserUrl), true);
+  assert.equal(items[1].imageUrl, 'https://api.example.test/api/media/abc');
+  assert.equal(items[1].teaserUrl, 'https://api.example.test/api/video-media/def');
 });
