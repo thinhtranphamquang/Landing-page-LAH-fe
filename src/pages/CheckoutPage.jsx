@@ -1,6 +1,7 @@
 import { CommerceLayout } from '../components/layout/CommerceLayout';
 import React, { useEffect, useRef, useState } from "react";
 import { CookieBanner } from "../components/elements";
+import { hasPaymentLogo, PaymentMethodLogo } from "../components/elements/PaymentMethodLogo";
 import { VietQrPayment } from "../components/elements/VietQrPayment";
 import { Footer } from "../components/layout/Footer";
 import { StoreNavbar } from "../components/layout/StoreNavbar";
@@ -11,6 +12,8 @@ import { formatPrice } from "../utils/money";
 
 const session = () => { try { return window.sessionStorage; } catch { return null; } };
 const EMAIL = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
+// Mirrors the API: optional; '+' then 9-15 digits once spaces, dots, dashes and brackets are dropped.
+const PHONE = /^\+?[0-9]{9,15}$/;
 const RESULT_COPY = {
   PAID: ["Payment received", "Thank you! We are emailing your download links now. Check your inbox (and spam folder) in a few minutes."],
   FULFILLED: ["Payment received", "Thank you! Your download links have been emailed. Check your inbox (and spam folder)."],
@@ -58,7 +61,7 @@ export function CheckoutPage() {
   const { items, itemCount, removeItem, clearCart } = useCart();
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState({ cartKey: "", loading: true });
-  const [form, setForm] = useState({ email: "", confirmEmail: "", fullName: "", acceptTerms: false });
+  const [form, setForm] = useState({ email: "", confirmEmail: "", fullName: "", phone: "", acceptTerms: false });
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(null);
@@ -84,25 +87,41 @@ export function CheckoutPage() {
   const current = state.cartKey === cartKey ? state : { loading: true };
   const quote = current.ok ? current.quote : null;
   const methods = quote?.paymentMethods || [];
-  const chosenMethod = methods.some(m => m.id === method) ? method : methods[0]?.id;
-  const chosenLabel = methods.find(m => m.id === chosenMethod)?.label || "QR";
+  // Nothing is preselected: payment details only open once the buyer picks a method.
+  const chosenMethod = methods.some(m => m.id === method) ? method : "";
+  const chosenLabel = methods.find(m => m.id === chosenMethod)?.label || "";
 
   const validate = () => {
     const next = {};
     if (!EMAIL.test(form.email.trim()) || form.email.trim().length > 254) next.email = "Enter a valid email address.";
     if (form.confirmEmail.trim().toLowerCase() !== form.email.trim().toLowerCase()) next.confirmEmail = "Emails do not match.";
     if (!form.fullName.trim() || form.fullName.trim().length > 120 || /[<>]/.test(form.fullName)) next.fullName = "Enter your name (up to 120 characters).";
+    const phone = form.phone.trim();
+    if (phone && (phone.length > 24 || !PHONE.test(phone.replace(/[\s.()-]/g, "")))) next.phone = "Enter a phone number with 9–15 digits, or leave it empty.";
+    if (!chosenMethod) next.method = "Choose a payment method.";
     if (!form.acceptTerms) next.acceptTerms = "Please confirm to continue.";
     setErrors(next);
-    return !Object.keys(next).length;
+    return next;
   };
   const submit = async event => {
     event.preventDefault();
-    if (submitting || !validate()) return;
+    if (submitting) return;
+    const invalid = validate();
+    const firstInvalid = ["email", "confirmEmail", "fullName", "phone", "paymentMethod", "acceptTerms"]
+      .find(name => invalid[name === "paymentMethod" ? "method" : name]);
+    if (firstInvalid) {
+      // The Pay button sits below the fold on most screens: take the buyer to the first field to fix.
+      const formEl = event.currentTarget;
+      window.setTimeout(() => {
+        const target = firstInvalid === "acceptTerms" ? formEl.querySelector(".checkout-consent input") : formEl.querySelector(`[name="${firstInvalid}"]`);
+        target?.focus();
+      }, 0);
+      return;
+    }
     setSubmitting(true); setSubmitError(null);
     const storage = session();
     const key = storage ? attemptKey(storage, `${cartKey}|${chosenMethod}`) : crypto.randomUUID();
-    const response = await submitCheckout({ items, customer: { email: form.email, fullName: form.fullName }, idempotencyKey: key, paymentMethod: chosenMethod });
+    const response = await submitCheckout({ items, customer: { email: form.email, fullName: form.fullName, phone: form.phone }, idempotencyKey: key, paymentMethod: chosenMethod });
     setSubmitting(false);
     if (!response.ok) {
       if (storage && ['QR_UNAVAILABLE', 'INVALID_RESPONSE'].includes(response.code)) resetAttempt(storage);
@@ -111,14 +130,19 @@ export function CheckoutPage() {
     if (storage) savePendingOrder(storage, cartKey, key, response.order);
     setPending({ token: key, order: response.order });
   };
-  const field = (name, label, type = "text", autoComplete) => (
-    <label className="checkout-field">
-      <span>{label}</span>
-      <input name={name} type={type} autoComplete={autoComplete} value={form[name]} disabled={submitting} aria-invalid={!!errors[name]}
-        aria-describedby={errors[name] ? `${name}-error` : undefined} onChange={e => setForm(f => ({ ...f, [name]: e.target.value }))} />
-      {errors[name] && <p className="checkout-error" id={`${name}-error`}>{errors[name]}</p>}
-    </label>
-  );
+  const field = (name, label, type = "text", autoComplete, hint) => {
+    const describedBy = [hint && `${name}-hint`, errors[name] && `${name}-error`].filter(Boolean).join(" ") || undefined;
+    return (
+      <label className="checkout-field">
+        <span>{label}</span>
+        <input name={name} type={type} autoComplete={autoComplete} value={form[name]} disabled={submitting} aria-invalid={!!errors[name]}
+          inputMode={type === "tel" ? "tel" : undefined} maxLength={type === "tel" ? 24 : undefined}
+          aria-describedby={describedBy} onChange={e => setForm(f => ({ ...f, [name]: e.target.value }))} />
+        {hint && <small className="checkout-field-hint" id={`${name}-hint`}>{hint}</small>}
+        {errors[name] && <p className="checkout-error" id={`${name}-error`}>{errors[name]}</p>}
+      </label>
+    );
+  };
 
   const canPay = quote?.checkoutAvailable && !pending && !result;
   return (
@@ -152,32 +176,50 @@ export function CheckoutPage() {
               {quote.blockers.includes('PHYSICAL_NOT_SUPPORTED') ? "Only digital products can be bought online right now. Remove physical items to continue."
                 : "Checkout is not open yet. You can review your cart; no order or payment has been created."}
             </p>}
-            {canPay && <form className="checkout-form" onSubmit={submit} noValidate aria-labelledby="checkout-details-title">
-              <h2 id="checkout-details-title" className="sr-only">Your details</h2>
-              <p className="checkout-digital-note">Digital products are delivered by email after your bank transfer is confirmed. Use an email address you can open now.</p>
-              {methods.length > 1 && <fieldset className="checkout-methods" disabled={submitting}>
-                <legend>Payment method</legend>
-                {methods.map(m => <label key={m.id} className="checkout-method">
-                  <input type="radio" name="paymentMethod" value={m.id} checked={chosenMethod === m.id} onChange={() => setMethod(m.id)} />
-                  <span><strong>{m.label}</strong><small>Bank transfer by QR code</small></span>
-                </label>)}
-              </fieldset>}
-              {field("email", "Email", "email", "email")}
-              {field("confirmEmail", "Confirm email", "email", "email")}
-              {field("fullName", "Full name", "text", "name")}
-              <label className="checkout-consent">
-                <input type="checkbox" checked={form.acceptTerms} disabled={submitting} aria-invalid={!!errors.acceptTerms}
-                  onChange={e => setForm(f => ({ ...f, acceptTerms: e.target.checked }))} />
-                <span>I understand these are digital products delivered by email, and the download links are for my personal use.</span>
-              </label>
-              {errors.acceptTerms && <p className="checkout-error">{errors.acceptTerms}</p>}
-              {submitError && <div role="alert">
-                <p className="checkout-error">{submitError.message}</p>
-                {submitError.unavailableIds?.map(id => <button type="button" key={id} className="checkout-continue-button" onClick={() => removeItem(id)}>Remove {items.find(item => item.id === id)?.title || id}</button>)}
-              </div>}
-              <button type="submit" className="checkout-continue-button" disabled={submitting}>{submitting ? `Creating ${chosenLabel} payment…` : `Pay ${formatPrice(quote.total)} with ${chosenLabel}`}</button>
+            {canPay && <form className="checkout-form" onSubmit={submit} noValidate>
+              <section className="checkout-step" aria-labelledby="checkout-contact-step">
+                <h2 id="checkout-contact-step" className="checkout-step-title">Contact</h2>
+                {field("email", "Email", "email", "email", "Your download links are sent here. Use an address you can open now.")}
+                {field("confirmEmail", "Confirm email", "email", "email")}
+                {field("fullName", "Full name", "text", "name")}
+                {field("phone", "Phone (optional)", "tel", "tel", "Only used if we need to reach you about this order.")}
+              </section>
+
+              <section className="checkout-step" aria-labelledby="checkout-payment-step">
+                <h2 id="checkout-payment-step" className="checkout-step-title">Payment</h2>
+                <fieldset className="checkout-methods" disabled={submitting} aria-describedby={errors.method && !chosenMethod ? "method-error" : undefined}>
+                  <legend className="sr-only">Payment method</legend>
+                  {methods.map(m => <label key={m.id} className="checkout-method">
+                    <input type="radio" name="paymentMethod" value={m.id} checked={chosenMethod === m.id}
+                      onChange={() => { setMethod(m.id); setErrors(e => ({ ...e, method: undefined })); }} />
+                    <PaymentMethodLogo id={m.id} />
+                    <strong className={hasPaymentLogo(m.id) ? "sr-only" : undefined}>{m.label}</strong>
+                  </label>)}
+                </fieldset>
+                {errors.method && !chosenMethod && <p className="checkout-error" id="method-error">{errors.method}</p>}
+                {!chosenMethod && <p className="checkout-method-prompt">Choose how you want to pay to see the next steps.</p>}
+
+                {chosenMethod && <div className="checkout-method-details" key={chosenMethod}>
+                  <ol className="checkout-method-steps">
+                    <li>Select <strong>Pay</strong> to get the {chosenLabel} code for this order. It stays valid for 15 minutes.</li>
+                    <li>Scan it with your banking app, or copy the account number and transfer note. Keep the amount and note exactly as shown.</li>
+                    <li>Once the transfer is confirmed, your download links are emailed to you. This page updates on its own.</li>
+                  </ol>
+                  <label className="checkout-consent">
+                    <input type="checkbox" checked={form.acceptTerms} disabled={submitting} aria-invalid={!!errors.acceptTerms}
+                      aria-describedby={errors.acceptTerms ? "acceptTerms-error" : undefined}
+                      onChange={e => setForm(f => ({ ...f, acceptTerms: e.target.checked }))} />
+                    <span>I understand these are digital products delivered by email, and the download links are for my personal use.</span>
+                  </label>
+                  {errors.acceptTerms && <p className="checkout-error" id="acceptTerms-error">{errors.acceptTerms}</p>}
+                  {submitError && <div role="alert">
+                    <p className="checkout-error">{submitError.message}</p>
+                    {submitError.unavailableIds?.map(id => <button type="button" key={id} className="checkout-continue-button" onClick={() => removeItem(id)}>Remove {items.find(item => item.id === id)?.title || id}</button>)}
+                  </div>}
+                  <button type="submit" className="checkout-continue-button checkout-pay-button" disabled={submitting}>{submitting ? `Creating ${chosenLabel} payment…` : `Pay ${formatPrice(quote.total)}`}</button>
+                </div>}
+              </section>
             </form>}
-            {quote && <button type="button" className="checkout-continue-button" onClick={() => setAttempt(value => value + 1)}>Refresh prices</button>}
           </>}
           <a href="/store">Back to Store</a>
         </section>

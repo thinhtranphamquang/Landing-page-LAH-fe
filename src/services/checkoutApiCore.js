@@ -36,10 +36,12 @@ export function createCheckoutApi(apiClient) {
 
   // Prices are never sent: the server recomputes the order from item IDs and quantities.
   const submitCheckout = async ({ items, customer, idempotencyKey, paymentMethod }) => {
+    const phone = typeof customer.phone === 'string' ? customer.phone.trim() : '';
     try {
       const { data } = await apiClient.post('/checkout', {
         items: items.map(item => ({ productId: item.id, quantity: item.quantity })),
-        customer: { email: customer.email.trim(), fullName: customer.fullName.trim() }, acceptTerms: true,
+        // Phone is optional: only sent when the buyer typed one.
+        customer: { email: customer.email.trim(), fullName: customer.fullName.trim(), ...(phone ? { phone } : {}) }, acceptTerms: true,
         ...(paymentMethod ? { paymentMethod } : {}),
       }, { headers: { 'Idempotency-Key': idempotencyKey } });
       if (!validOrder(data)) return { ok: false, code: 'INVALID_RESPONSE', message: MESSAGES.QR_UNAVAILABLE };
