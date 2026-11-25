@@ -28,3 +28,11 @@ test("array pagination slices once and stops at last page",async()=>{
   const last=await api.getProducts({page:2});
   assert.equal(last.items.length,1);assert.equal(last.pagination.hasMore,false);
 });
+test("uploaded product images resolve against the API origin, other URLs stay as-is", async () => {
+  const rows=[{product_id:"up",image_url:"/api/media/11111111-1111-4111-8111-111111111111.png"},{product_id:"ext",image_url:"https://cdn.example.com/a.png"},{product_id:"local",image_url:"/images/cover.jpg"}];
+  const client={defaults:{baseURL:"https://api.example.com/api"},get:async(endpoint)=>({data:endpoint==="/products"?rows:rows[0]})};
+  const api=createStoreApi(client);
+  assert.deepEqual((await api.getProducts({pageSize:10})).items.map(item=>item.imageUrl),
+    ["https://api.example.com/api/media/11111111-1111-4111-8111-111111111111.png","https://cdn.example.com/a.png","/images/cover.jpg"]);
+  assert.equal((await api.getProductById("up")).product.imageUrl,"https://api.example.com/api/media/11111111-1111-4111-8111-111111111111.png");
+});
