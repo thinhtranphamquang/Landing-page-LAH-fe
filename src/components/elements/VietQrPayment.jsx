@@ -27,6 +27,24 @@ function CopyRow({ label, value, display = value }) {
   );
 }
 
+// Buyers on a phone cannot scan their own screen: let them keep the QR and pick it in the banking app.
+// Touch devices get the share sheet ("Save image" on iOS/Android); everyone else downloads a PNG.
+async function saveQrImage(dataUrl, fileName) {
+  try {
+    const touch = window.matchMedia?.("(pointer: coarse)").matches;
+    if (touch && navigator.canShare) {
+      const blob = new Blob([Uint8Array.from(atob(dataUrl.split(",")[1]), c => c.charCodeAt(0))], { type: "image/png" });
+      const file = new File([blob], fileName, { type: "image/png" });
+      if (navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; }
+    }
+  } catch (error) {
+    if (error?.name === "AbortError") return;
+  }
+  const link = document.createElement("a");
+  link.href = dataUrl; link.download = fileName;
+  document.body.appendChild(link); link.click(); link.remove();
+}
+
 // QR is drawn locally from the NAPAS/EMVCo string: no third-party image service sees the order.
 const BRAND = { VIETQR: "VietQR", SEPAY: "SePay" };
 export function VietQrPayment({ order, status }) {
@@ -52,6 +70,8 @@ export function VietQrPayment({ order, status }) {
           {qr && <img src={qr} width="280" height="280" alt={`QR code to pay ${formatPrice(order.amount)} for order ${order.orderCode}`} />}
           {!qr && !qrError && <p role="status">Preparing QR code…</p>}
           {qrError && <p className="checkout-error" role="alert">Could not draw the QR code. Transfer manually with the details below.</p>}
+          {qr && <button type="button" className="vietqr-copy vietqr-save" onClick={() => saveQrImage(qr, `LAH-${order.orderCode}-QR.png`)}>Save QR image</button>}
+          {qr && <p className="vietqr-save-hint">Paying on this phone? Save the QR, then open your banking app and scan it from your photos.</p>}
           <p className="vietqr-timer" aria-live="off">Expires in <strong>{countdown}</strong></p>
         </div>
         <dl className="vietqr-details">
