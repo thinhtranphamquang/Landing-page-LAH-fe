@@ -64,6 +64,18 @@ test('sepay: submitCheckout sends the chosen paymentMethod and accepts SEPAY ord
   assert.equal(unavailable.code, 'PAYMENT_METHOD_UNAVAILABLE'); assert.match(unavailable.message, /another payment method/i);
 });
 
+test('submitCheckout sends a trimmed phone only when the buyer typed one', async () => {
+  const bodies = [];
+  const api = createCheckoutApi({post: async (path, body) => { bodies.push(body); return {status: 201, data: ORDER}; }});
+  const base = {items: [{id: 'pdf', quantity: 1}], idempotencyKey: 'k'};
+  await api.submitCheckout({...base, customer: {email: 'a@b.co', fullName: 'A', phone: ' 090 123 4567 '}});
+  await api.submitCheckout({...base, customer: {email: 'a@b.co', fullName: 'A', phone: '   '}});
+  await api.submitCheckout({...base, customer: {email: 'a@b.co', fullName: 'A'}});
+  assert.deepEqual(bodies.map(b => b.customer), [
+    {email: 'a@b.co', fullName: 'A', phone: '090 123 4567'}, {email: 'a@b.co', fullName: 'A'}, {email: 'a@b.co', fullName: 'A'},
+  ]);
+});
+
 test('sepay: quote keeps only known payment methods', async () => {
   const api = createCheckoutApi({post: async () => ({data: {currency: 'VND', items: [], checkoutAvailable: true, paymentMethods: [{id: 'VIETQR', label: 'VietQR'}, {id: 'SEPAY', label: 'SePay'}, {id: 'X', label: '<b>'}]}})});
   const r = await api.quoteCheckout([{id: 'a', quantity: 1}]);
