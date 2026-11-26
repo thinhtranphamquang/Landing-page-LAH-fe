@@ -36,3 +36,10 @@ test("uploaded product images resolve against the API origin, other URLs stay as
     ["https://api.example.com/api/media/11111111-1111-4111-8111-111111111111.png","https://cdn.example.com/a.png","/images/cover.jpg"]);
   assert.equal((await api.getProductById("up")).product.imageUrl,"https://api.example.com/api/media/11111111-1111-4111-8111-111111111111.png");
 });
+test("absolute public CDN product images pass through unchanged",async()=>{
+  const cdn="https://abcdefgh.supabase.co/storage/v1/object/public/lah-public-media/11111111-1111-1111-1111-111111111111.webp";
+  const api=createStoreApi({defaults:{baseURL:"https://api.example.test/api"},get:async()=>({data:[{product_id:"p-1",price:"1.20",image_url:cdn},{product_id:"p-2",price:"1.20",image_url:"/api/media/abc"}]})});
+  const {items}=await api.getProducts();
+  assert.equal(items[0].imageUrl,cdn);
+  assert.equal(items[1].imageUrl,"https://api.example.test/api/media/abc");
+});
