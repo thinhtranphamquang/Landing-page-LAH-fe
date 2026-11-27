@@ -1,5 +1,12 @@
 # Changelog — LAH Public FE
 
+## 2026-11-27 — Dọn docs lỗi thời (P1)
+
+- `docs/NEW_DEVICE_SETUP.md` (giống nhau ở ba repo): bỏ SHA lịch sử, nhắc `CLAUDE.md`/`docs/history/`, thêm nhóm env checkout/media.
+- Cập nhật `PROJECT_CONTEXT.md` (bỏ SHA/PR đợt cũ, thêm CDN media), `STORE_API.md` (contract checkout SePay/VietQR, digital-only).
+- Gỡ `.env` khỏi Git (giá trị là URL localhost trùng mặc định trong code; file local giữ nguyên, `.gitignore` đã chặn `.env*`). Xoá `export_tree.txt` lỗi thời từ 29/05.
+- Chỉ tài liệu/tệp không dùng ở runtime. Kiểm tra link/path, file chung và secret; không chạy lại app suites.
+
 ## 2026-11-27 — Cấu trúc docs cho agent
 
 - `docs/PROJECT_HANDOFF.md` viết lại thành snapshot hiện trạng (ghi đè, không ghi nối tiếp); nhật ký cũ chuyển sang `docs/history/PROJECT_HANDOFF_LOG_2026-11.md` (thêm ghi chú lưu trữ, đóng băng, giống nhau ở ba repo).

@@ -1,4 +1,4 @@
-# Public API integration — updated 2026-11-08
+# Public API integration — updated 2026-11-27
 
 See [current handoff](docs/PROJECT_HANDOFF.md) and
 [new-device setup](docs/NEW_DEVICE_SETUP.md) for current Git/cloud state.
@@ -14,17 +14,20 @@ preserve description, availability, shipping notes, fixed ID and `delivery_type`
 Prices are whole VND. SOLD_OUT blocks add-to-cart. Persisted cart entries are
 sanitized, but cached display data never authorizes payment.
 
-Checkout sends only product IDs/quantities to POST `/checkout/quote`. It displays
-current server prices and rejects missing/sold-out products, invalid quantities or
-duplicate IDs. Digital products have no shipping; physical/mixed carts are VN-only,
-with unknown shipping and final total until shipping rules are set. No customer
-PII is collected while payment is closed. No local checkout queue or fake payment
-success. MoMo is selected, but no merchant credentials, orders, signed IPN or PDF
-email delivery are connected; payment stays disabled.
+Checkout (updated 27 Nov; the store sells digital products only) sends only
+product IDs/quantities to POST `/checkout/quote`, which returns current server
+prices and the enabled `paymentMethods`; missing/sold-out products, invalid
+quantities or duplicate IDs are rejected (`CART_CHANGED` re-quotes automatically).
+POST `/checkout` (Idempotency-Key) sends contact email, name, optional phone and the
+chosen `paymentMethod` (SEPAY/VIETQR) and returns an order with QR payment data;
+the page polls GET `/checkout/orders/:id?token=` until paid. The PDF is delivered
+only by backend email after payment is confirmed; the browser never delivers it.
+503 `CHECKOUT_NOT_READY` is shown as a real error. No local checkout queue or fake
+payment success. Code: `src/services/checkoutApiCore.js`, `src/pages/CheckoutPage.jsx`.
 
 CMS News/Music/Video reads only Published entries. NEWS combines all three kinds,
 sorts dates and displays up to 10. Empty/error states retain the section anchor,
-with retry on errors and no curated fallback. Images in `/api/media/` resolve
+with retry on errors and no curated fallback. Published media URLs from the API point at the public CDN bucket; legacy `/api/media/` paths resolve
 against the API origin; private drafts are not exposed by the backend. Admin
 updates become visible on reload/new visit, not realtime push.
 

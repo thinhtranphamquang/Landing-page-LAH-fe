@@ -1,9 +1,9 @@
 # LAH Public FE — Project context
 
-Cập nhật 27/11/2026 (guardrail redesign, store/checkout; các mục khác giữ mốc ngày riêng). Đây là context hiện hành, thay các mô tả scaffold/mock cũ. Đọc [bàn giao liên repo](docs/PROJECT_HANDOFF.md), [máy mới](docs/NEW_DEVICE_SETUP.md) và [design system](LAH_DESIGN_SYSTEM.md).
+Cập nhật 27/11/2026. Trạng thái Production/cloud nằm trong handoff; file này mô tả source, route và hành vi FE. Đây là context hiện hành, thay các mô tả scaffold/mock cũ. Đọc [bàn giao liên repo](docs/PROJECT_HANDOFF.md), [máy mới](docs/NEW_DEVICE_SETUP.md) và [design system](LAH_DESIGN_SYSTEM.md).
 
 
-Đợt hiệu năng 18/11: [thay đổi, kiểm chứng và giới hạn](docs/PERFORMANCE_2026-11-18.md). Video nền dùng clip cắt sẵn, lặp toàn file; bỏ chọn mốc trong Admin. Đợt này đã merge theo snapshot Production trong bàn giao ngày 19/11.
+Báo cáo theo đợt (lịch sử, đã lên Production): [hiệu năng 18/11](docs/PERFORMANCE_2026-11-18.md), [tài nguyên 19/11](docs/PERFORMANCE_2026-11-19.md).
 
 ## Vai trò và source
 
@@ -46,16 +46,16 @@ Store chỉ bán sản phẩm số (từ 23/11), whole VND, AVAILABLE/PRE_ORDER/
 
 Newsletter đã lưu server, Resend confirmation và explicit confirm/unsubscribe, Production flow đã được kiểm chứng 06/11. Không campaign hoặc tự kích hoạt người đăng ký; lỗi API phải hiển thị thật.
 
-## Tối ưu tài nguyên 19/11/2026 — đã merge tính năng, bổ sung tài liệu
+## Tải tài nguyên (từ đợt 19/11)
 
-Nhánh `codex/landing-resource-loading`, baseline main `ea54f86` có tree giống Production release `35d00c7`. Hero dùng WebP desktop/portrait và preload theo route/viewport trước CSS; `vite.config.js` lấy API origin từ `VITE_API_URL`. Raleway/Epilogue local dùng chung; Inter theo commerce; full OFL đi cùng deploy ở `/licenses/`. App lazy-load Store/Product/Checkout/newsletter action, có loading/error retry; CartProvider thuộc CommerceLayout. `commerce.css` và `newsletter-action.css` đi cùng chunk, CSS dùng chung giữ global. Vercel cache một năm chỉ cho namespace Vite `/assets/fingerprinted/` với hash 8 ký tự và allowlist extension; asset thiếu không rewrite sang HTML. Chi tiết đo/giới hạn ở [báo cáo tài nguyên](docs/PERFORMANCE_2026-11-19.md). Người dùng đã merge [FE PR21](https://github.com/thinhtranphamquang/Landing-page-LAH-fe/pull/21), Git xác nhận main 463f1fa/release a27bc24. Phần bàn giao/bằng chứng Preview được gửi bằng PR tài liệu bổ sung. Không đổi video/CMS/API.
+Hero dùng WebP desktop/portrait và preload theo route/viewport trước CSS; `vite.config.js` lấy API origin từ `VITE_API_URL`. Raleway/Epilogue local dùng chung; Inter theo commerce; full OFL đi cùng deploy ở `/licenses/`. App lazy-load Store/Product/Checkout/newsletter action, có loading/error retry; CartProvider thuộc CommerceLayout. `commerce.css` và `newsletter-action.css` đi cùng chunk, CSS dùng chung giữ global. Vercel cache một năm chỉ cho namespace Vite `/assets/fingerprinted/` với hash 8 ký tự và allowlist extension; asset thiếu không rewrite sang HTML. Chi tiết đo/giới hạn ở [báo cáo tài nguyên](docs/PERFORMANCE_2026-11-19.md). Media Published được tải từ CDN `lah-public-media`; FE preconnect tới origin `VITE_SUPABASE_URL` khi biến này có.
 
 ## Kiểm chứng và deployment
 
 - `npm run build`; Node test files nằm trong `src/**`, chưa có npm test script. Cách chạy trên PowerShell có trong hướng dẫn máy mới.
-- Kiểm chứng 19/11 trước commit: 40/40 Node tests + build. Browser QA và đo A/B ngày 18/11 được ghi trong [báo cáo hiệu năng](docs/PERFORMANCE_2026-11-18.md); không thay thế nghiệm thu Production.
-- Vercel project `landing-page-lah-fe`, domain `www.leeanhhuy.com`, Production Branch `release`; main là Preview. FE4510440 đã READY ngày 08/11. Bằng chứng này không thay thế kiểm tra deployment ở phiên mới.
-- Bucket/migration/backend cho video đã sẵn sàng; Admin PR7 đã merge. Live upload/save/publish/loop vẫn cần nghiệm thu trên Production. Các screenshot/QA scripts ignored trên máy cũ không phải dependency để build repo.
+- Kết quả test gần nhất và phần chưa nghiệm thu: xem handoff. Sau `npm run build`, chạy thêm `node --test scripts/resource-build.test.js`.
+- Vercel project `landing-page-lah-fe`, domain `www.leeanhhuy.com`, Production Branch `release`; main là Preview. Env Production: `VITE_API_URL`, `VITE_SUPABASE_URL`.
+- Các screenshot/QA scripts ignored trên máy cũ không phải dependency để build repo.
 
 ## Tài liệu tham khảo trong repo
 
