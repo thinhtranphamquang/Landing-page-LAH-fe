@@ -1,12 +1,26 @@
 # LAH Design System
 
-Last updated: 2026-11-08
+Last updated: 2026-11-27
 
-**Hiện hành 08/11:** Admin có upload video và chọn bắt đầu/kết thúc. Landing đọc `teaserStartSeconds`/`teaserEndSeconds`, lặp đúng đoạn 1–60 giây; bản ghi cũ thiếu cả hai mốc dùng 15 giây đầu. File gốc không bị cắt. Tính năng đã merge cả ba repo; bucket/migrations và FE/BE Production đã kiểm tra. Admin deployment và live video acceptance còn cần xác minh; xem [bàn giao](docs/PROJECT_HANDOFF.md).
+## Trạng thái tài liệu — đọc trước
+
+**Đây là baseline: thiết kế Public FE đang chạy Production**, đã được duyệt ngày 07–08/11. Từ **27/11/2026**, người dùng mở redesign Public FE.
+
+- Khi có spec redesign được người dùng duyệt (`docs/superpowers/specs/<ngày>-landing-redesign-design.md`), spec đó thay thế các quy tắc **phần nhìn** trong file này: font, màu, layout, hero, nav, motion, button. Sau khi redesign lên Production, viết lại file này theo thiết kế mới và đưa baseline cũ sang `docs/history/`.
+- Chưa có spec duyệt thì giữ đúng file này. Không tự redesign từng phần.
+- **Ràng buộc không phụ thuộc thiết kế** (giữ cả khi redesign):
+  - H1 cho trình đọc màn hình; keyboard/focus nhìn thấy; Escape đóng modal và trả focus về nút mở.
+  - Tôn trọng `prefers-reduced-motion`.
+  - Tiếng Việt không mất dấu.
+  - Video nền là MP4 native, muted, lặp toàn clip; có poster fallback; dừng khi offscreen, tab ẩn hoặc mở modal. Không dùng YouTube làm nền; YouTube đầy đủ chỉ mở sau Play.
+  - Chỉ dữ liệu CMS Published, không sample fallback.
+  - Lazy-load Store/Product/Checkout/newsletter.
+  - Contract API/cart/checkout giữ nguyên.
+- Video nền hiện hành: Admin nén clip 10–20 giây, MP4 ≤ 15 MiB; landing lặp toàn bộ file. Các mốc `teaserStartSeconds`/`teaserEndSeconds` cũ bị bỏ qua. Hiện trạng chi tiết xem [bàn giao](docs/PROJECT_HANDOFF.md).
 
 ## Cập nhật redesign được duyệt — 07/11/2026
 
-**Feedback hiện hành:** Hero bỏ tên hiển thị/OFFICIAL SITE/Explore, giữ ảnh và logo LAH; H1 chỉ dành cho trình đọc màn hình. VIDEO dùng MP4/WebM riêng làm nền, tắt tiếng và lặp đoạn đã chọn trong Admin; không có YouTube background hoặc Pause/Start. Clip thiếu/lỗi hoặc reduced motion dùng poster, Play mở YouTube đầy đủ. Dừng nền khi offscreen/tab ẩn/modal. Clip LAH trong preview local là dữ liệu xem thử, không tự gắn vào CMS thật.
+**Feedback hiện hành:** Hero bỏ tên hiển thị/OFFICIAL SITE/Explore, giữ ảnh và logo LAH; H1 chỉ dành cho trình đọc màn hình. VIDEO dùng MP4 riêng làm nền, tắt tiếng và lặp toàn bộ clip đã cắt sẵn; không có YouTube background hoặc Pause/Start. Clip thiếu/lỗi hoặc reduced motion dùng poster, Play mở YouTube đầy đủ. Dừng nền khi offscreen/tab ẩn/modal. Clip LAH trong preview local là dữ liệu xem thử, không tự gắn vào CMS thật.
 
 **Scroll giữ bản đã duyệt:** snap240ms, release delay80ms; từng frame dùng scroll instant vì RAF đã easing. VIDEO vẫn phủ toàn section, lớp tối và NEW VIDEO/title/Play ở giữa. View More/trang danh sách video để sau.
 
@@ -262,7 +276,7 @@ Nếu cần refactor lớn, ưu tiên theo thứ tự:
 1. Chuẩn hóa tokens CSS trong Public FE.
 2. Giữ data carousel qua service layer/API contract đã tích hợp.
 3. Giữ Admin form đồng bộ schema Backend khi mở rộng.
-4. Nghiệm thu upload video thật; CMS/ảnh và bộ upload video đã có implementation.
+4. Tách `global.css` (~1.950 dòng) theo vùng/section khi redesign để style mới không chồng lên style cũ.
 5. Nếu cần, tạo design tokens riêng dùng chung giữa Public FE và Admin FE.
 
 ## 14. Cập nhật CMS media — 07/11/2026
@@ -271,7 +285,7 @@ Các quy tắc sau thay thế mô tả cũ tương ứng về crop/full-bleed v�
 
 - NEWS có ảnh: hai cột ở desktop, ảnh phía trên chữ ở mobile; `object-fit: contain`, không cắt ảnh. NEWS không ảnh vẫn có tiêu đề/tóm tắt/link bài.
 - MUSIC: Stream dùng `streamUrl`, View More dùng `youtubeUrl` riêng, Shop dùng `shopUrl`. Chỉ render action có URL; hai trường sau không bắt buộc. `platform` chỉ là nhãn nơi nghe, không tự tạo link. Bìa dọc/ngang đều giữ nguyên tỷ lệ.
-- VIDEO hiện hành: native MP4/WebM phủ section với overlay NEW VIDEO/title/Play, lặp mốc Admin đã lưu. Không YouTube background/Pause/Start; reduced motion dùng poster.
+- VIDEO hiện hành: native MP4 phủ section với overlay NEW VIDEO/title/Play, lặp toàn bộ clip (mốc cũ bị bỏ qua). Không YouTube background/Pause/Start; reduced motion dùng poster.
 - Offscreen/tab ẩn/modal dừng nền; đóng/Escape trả focus về nút mở. YouTube đầy đủ chỉ mở sau Play; không hứa autoplay có âm thanh trên mọi trình duyệt.
 - Modal NEWS/VIDEO chung giữ native controls và link Watch on YouTube dự phòng. Referrer policy riêng trên iframe cung cấp origin mà không thay chính sách no-referrer của các trang newsletter.
 - Giữ Raleway, lime/off-white/ink và desktop snap/mobile natural scroll. Tham khảo cách chia vùng ảnh/chữ của https://fujiikaze.com/ theo yêu cầu; không sao chép ảnh/video/font riêng của trang đó.
