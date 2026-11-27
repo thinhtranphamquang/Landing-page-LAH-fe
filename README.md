@@ -23,7 +23,7 @@ FE chưa có npm test script; lệnh chạy các test Node đã track có trong 
 
 ## Hiện trạng
 
-- Landing Raleway/lime, Hero gọn, NEWS/MUSIC CMS Published, VIDEO native muted loop theo mốc Admin; Play mở YouTube đầy đủ. Không sample fallback hoặc YouTube background.
-- Newsletter dùng backend/Resend; Store dùng VND, digital/physical. Checkout chỉ quote, chưa thanh toán/order/PDF delivery.
+- Landing Raleway/lime (baseline; redesign mở từ 27/11, xem AGENTS), Hero gọn, NEWS/MUSIC CMS Published, VIDEO native MP4 muted lặp toàn clip; Play mở YouTube đầy đủ. Không sample fallback hoặc YouTube background.
+- Newsletter dùng backend/Resend. Store chỉ bán sản phẩm số (VND); checkout SePay/VietQR, PDF giao qua email sau khi BE xác nhận tiền (Production chạy SePay từ 25/11).
 - Vercel Production Branch `release`, domain `www.leeanhhuy.com`; API `https://api.leeanhhuy.com/api`. Main chỉ Preview. Không secret backend trong Vite.
-- Tính năng video đã merge và FE/BE Production được kiểm tra ngày 08/11; nghiệm thu upload video thật còn thiếu. Xem handoff để phân biệt Git, build và cloud acceptance.
+- Hiện trạng Production và việc đang mở: xem [handoff](docs/PROJECT_HANDOFF.md).
