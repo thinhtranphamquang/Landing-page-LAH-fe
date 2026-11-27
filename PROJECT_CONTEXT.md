@@ -1,6 +1,6 @@
 # LAH Public FE — Project context
 
-Cập nhật 19/11/2026 (source nhánh hiệu năng; các mốc cloud bên dưới có ngày riêng). Đây là context hiện hành, thay các mô tả scaffold/mock cũ. Đọc [bàn giao liên repo](docs/PROJECT_HANDOFF.md), [máy mới](docs/NEW_DEVICE_SETUP.md) và [design system](LAH_DESIGN_SYSTEM.md).
+Cập nhật 27/11/2026 (guardrail redesign, store/checkout; các mục khác giữ mốc ngày riêng). Đây là context hiện hành, thay các mô tả scaffold/mock cũ. Đọc [bàn giao liên repo](docs/PROJECT_HANDOFF.md), [máy mới](docs/NEW_DEVICE_SETUP.md) và [design system](LAH_DESIGN_SYSTEM.md).
 
 
 Đợt hiệu năng 18/11: [thay đổi, kiểm chứng và giới hạn](docs/PERFORMANCE_2026-11-18.md). Video nền dùng clip cắt sẵn, lặp toàn file; bỏ chọn mốc trong Admin. Đợt này đã merge theo snapshot Production trong bàn giao ngày 19/11.
@@ -23,13 +23,15 @@ Public website nghệ sĩ Lee Anh Huy: landing, Store, cart, checkout quote, new
 | `/` | Hero, NEWS, MUSIC, VIDEO, NEWSLETTER, STORE CTA |
 | `/store` | Product grid/filter từ backend |
 | `/store/product/:id` | Chi tiết sản phẩm theo ID thật |
-| `/store/checkout` | Contact/cart review và quote server, chưa payment |
+| `/store/checkout` | Contact, quote server, chọn SePay/VietQR, QR và trạng thái đơn |
 | `/newsletter/confirm` | Explicit POST xác nhận token, GET không đổi consent |
 | `/newsletter/unsubscribe` | Explicit POST hủy đăng ký |
 
 Không còn `/admin` implementation trong public routing. Vercel SPA rewrite hỗ trợ deep link. Env đúng: `VITE_API_URL`, mặc định `http://localhost:3001/api`; Production `https://api.leeanhhuy.com/api`. Không bỏ `/api`, không dùng tên cũ VITE_API_BASE_URL.
 
-## Hành vi được duyệt
+## Hành vi được duyệt (baseline trước redesign)
+
+> Redesign Public FE được mở từ 27/11/2026. Các mục dưới đây là thiết kế đang chạy Production; phần nhìn chỉ đổi theo spec redesign đã duyệt trong `docs/superpowers/specs/`. Ràng buộc chức năng (H1 accessibility, reduced motion, video guards, không fallback mẫu, contract API/cart/checkout) giữ nguyên. Xem `AGENTS.md` và mục "Việc đang mở" trong [handoff](docs/PROJECT_HANDOFF.md).
 
 - Raleway/lime/off-white/ink, CSS thủ công, không UI framework. Tham khảo Fuji Kaze nhưng dùng ảnh/logo/nội dung LAH; không sao chép tài sản/font riêng của nguồn.
 - Hero chỉ ảnh/logo/nav; bỏ tên/OFFICIAL SITE/Explore nhìn thấy, giữ H1 accessibility. Desktop rail hai bên, mobile menu toàn màn hình có focus/Escape.
@@ -40,7 +42,7 @@ Không còn `/admin` implementation trong public routing. Vercel SPA rewrite h�
 
 ## Store/newsletter và giới hạn
 
-Store dùng whole VND, DIGITAL/PHYSICAL và AVAILABLE/PRE_ORDER/SOLD_OUT. Cart lưu local chỉ là ý định mua; quote nhận ID/quantity rồi backend tính lại giá/trạng thái. Physical/mixed shippingFee/total chưa có, không tự miễn phí. Checkout/MoMo/IPN đóng 503; chưa order/thanh toán/PDF/email fulfillment. Không phục hồi UI payment mock từ lịch sử.
+Store chỉ bán sản phẩm số (từ 23/11), whole VND, AVAILABLE/PRE_ORDER/SOLD_OUT. Cart lưu local chỉ là ý định mua; quote nhận ID/quantity rồi backend tính lại giá/trạng thái. `/store/checkout`: Contact (email, nhập lại email, họ tên, SĐT tùy chọn) → chọn phương thức bằng ô logo (SePay/VietQR, không chọn sẵn) → QR → poll trạng thái; PDF chỉ giao qua email do BE gửi sau khi xác nhận tiền. Production chạy SePay từ 25/11. Không phục hồi UI payment mock từ lịch sử.
 
 Newsletter đã lưu server, Resend confirmation và explicit confirm/unsubscribe, Production flow đã được kiểm chứng 06/11. Không campaign hoặc tự kích hoạt người đăng ký; lỗi API phải hiển thị thật.
 
