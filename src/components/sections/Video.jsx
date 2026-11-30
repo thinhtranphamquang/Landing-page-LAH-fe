@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { getFeaturedVideo } from "../../services/contentService";
 import { isDirectVideoUrl } from "../../utils/media";
 import { VideoModal } from "../elements/VideoModal";
+import { VideoPoster } from "../elements/VideoPoster";
 
 function FeaturedVideo({ video, intent }) {
   const stageRef = useRef(null);
@@ -72,7 +73,7 @@ function FeaturedVideo({ video, intent }) {
 
   return <>
     <div ref={stageRef} className="featured-video-background" aria-hidden="true">
-      {video.imageUrl && <img className="featured-video-poster" src={video.imageUrl} alt="" />}
+      <VideoPoster className="featured-video-poster" imageUrl={video.imageUrl} videoUrl={video.url} alt="" />
       {useTeaser && <video
         ref={teaserRef} className="featured-video-media" muted loop playsInline tabIndex={-1}
         preload={warm ? 'auto' : 'none'}
