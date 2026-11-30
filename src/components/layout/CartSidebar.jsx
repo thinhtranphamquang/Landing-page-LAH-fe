@@ -86,15 +86,19 @@ export function CartSidebar() {
                   <p className="cart-line-note">{item.availabilityNote}</p>
 
                   <div className="cart-line-actions">
-                    <div className="cart-quantity-controls" aria-label={`${item.title} quantity`}>
-                      <button type="button" aria-label="Decrease quantity" onClick={() => decreaseItem(item.id)}>
-                        -
-                      </button>
-                      <span>{item.quantity}</span>
-                      <button type="button" aria-label="Increase quantity" onClick={() => increaseItem(item.id)}>
-                        +
-                      </button>
-                    </div>
+                    {item.deliveryType === "DIGITAL" ? (
+                      <span>1 download</span>
+                    ) : (
+                      <div className="cart-quantity-controls" aria-label={`${item.title} quantity`}>
+                        <button type="button" aria-label="Decrease quantity" onClick={() => decreaseItem(item.id)}>
+                          -
+                        </button>
+                        <span>{item.quantity}</span>
+                        <button type="button" aria-label="Increase quantity" onClick={() => increaseItem(item.id)}>
+                          +
+                        </button>
+                      </div>
+                    )}
 
                     <button
                       className="cart-remove-button"

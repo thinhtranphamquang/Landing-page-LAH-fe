@@ -1,6 +1,6 @@
 // Bring a stored cart in line with the server quote. Products deleted or sold
 // out in Admin come back as unavailableIds and are dropped; the rest take the
-// current title, type, price and image. Quantities are kept. Any other failure
+// current title, type, price and image. Digital lines have quantity one. Any other failure
 // (network, server) leaves the cart unchanged.
 export function reconcileCart(items, quoteResult) {
   if (!quoteResult) return { items, removed: [] };
@@ -14,13 +14,15 @@ export function reconcileCart(items, quoteResult) {
     items: items.map(item => {
       const latest = fresh.get(item.id);
       if (!latest) return item;
+      const deliveryType = ['DIGITAL', 'PHYSICAL'].includes(latest.deliveryType) ? latest.deliveryType : item.deliveryType;
       return {
         ...item,
         title: typeof latest.title === 'string' ? latest.title : item.title,
         type: typeof latest.type === 'string' ? latest.type : item.type,
         price: Number.isSafeInteger(latest.price) && latest.price >= 0 ? latest.price : item.price,
         imageUrl: typeof latest.imageUrl === 'string' && latest.imageUrl ? latest.imageUrl : item.imageUrl,
-        deliveryType: ['DIGITAL', 'PHYSICAL'].includes(latest.deliveryType) ? latest.deliveryType : item.deliveryType,
+        deliveryType,
+        quantity: deliveryType === 'DIGITAL' ? 1 : item.quantity,
       };
     }),
     removed: [],
@@ -39,7 +41,7 @@ export function sanitizeCart(value) {
     price:item.price != null && item.price !== "" && Number.isSafeInteger(Number(item.price)) && Number(item.price)>=0 ? Number(item.price) : null,
     imageUrl:typeof item.imageUrl === 'string' ? item.imageUrl : '',
     deliveryType:['DIGITAL','PHYSICAL'].includes(item.deliveryType) ? item.deliveryType : null,
-    quantity:Math.min(99,item.quantity), shipsOn:typeof item.shipsOn === 'string' ? item.shipsOn : '',
+    quantity:item.deliveryType === 'DIGITAL' ? 1 : Math.min(99,item.quantity), shipsOn:typeof item.shipsOn === 'string' ? item.shipsOn : '',
     availabilityNote:typeof item.availabilityNote === 'string' ? item.availabilityNote : '',
   }));
 }
