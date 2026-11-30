@@ -535,31 +535,37 @@
 }
 
 .product-page-main {
+  /* Centred block instead of full width: image and details sit side by side as equals. */
+  max-width: 72rem;
   padding-top: 2.25rem;
 }
 
 .product-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(20rem, 0.9fr);
-  gap: 2.2rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(2rem, 4vw, 4rem);
   align-items: start;
 }
 
 .product-media {
-  background: #ece8e3;
+  display: flex;
+  justify-content: center;
 }
 
 .product-media img {
   display: block;
-  width: 100%;
+  width: auto;
+  max-width: 100%;
   height: auto;
-  max-height: min(82vh, 56rem);
-  margin: 0 auto;
-  /* Show the whole cover whatever its ratio; the media box fills around it. */
-  object-fit: contain;
+  max-height: min(80vh, 48rem);
+  /* The frame hugs the cover whatever its ratio: no crop, no empty side bands. */
+  border: 1px solid rgba(17, 17, 17, 0.08);
+  background: #ffffff;
 }
 
 .product-details {
+  position: sticky;
+  top: 2rem;
   display: grid;
   gap: 1.35rem;
   align-content: start;
@@ -1068,6 +1074,10 @@
 
   .product-layout {
     grid-template-columns: 1fr;
+  }
+
+  .product-details {
+    position: static;
   }
 
   .checkout-page {
