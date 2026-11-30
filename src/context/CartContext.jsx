@@ -69,24 +69,28 @@ export function CartProvider({ children }) {
   }, [cartKey]);
 
   const addItem = (product, quantity = 1) => {
-    if (!product || product.status === "SOLD OUT" || !Number.isInteger(quantity) || quantity < 1) return;
+    if (!product || product.status === "SOLD OUT") return;
+    const isDigital = product.deliveryType === "DIGITAL";
+    if (!isDigital && (!Number.isInteger(quantity) || quantity < 1)) return;
     setRemovedTitles([]);
     setItems((currentItems) => {
       const existingItem = currentItems.find((item) => item.id === product.id);
+      const nextQuantity = isDigital ? 1 : Math.min(99, (existingItem?.quantity ?? 0) + quantity);
+      const nextItem = toCartItem(product, nextQuantity);
 
       if (existingItem) {
-        return currentItems.map((item) =>
-          item.id === product.id ? toCartItem(product, Math.min(99, item.quantity + quantity)) : item,
-        );
+        return currentItems.map((item) => item.id === product.id ? nextItem : item);
       }
 
-      return sanitizeCart([...currentItems, toCartItem(product, quantity)]);
+      return sanitizeCart([...currentItems, nextItem]);
     });
   };
 
   const increaseItem = (productId) => {
     setItems((currentItems) =>
-      currentItems.map((item) => (item.id === productId ? { ...item, quantity: Math.min(99, item.quantity + 1) } : item)),
+      currentItems.map((item) => item.id === productId && item.deliveryType !== "DIGITAL"
+        ? { ...item, quantity: Math.min(99, item.quantity + 1) }
+        : item),
     );
   };
 
