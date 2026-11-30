@@ -1,5 +1,12 @@
 # Changelog — LAH Public FE
 
+## 2026-11-30 — Tự ẩn danh mục Store chưa có sản phẩm
+
+- `getActiveCategories` (`src/services/storeApiCore.js`): lấy `/categories` và `/products`, chỉ giữ danh mục có ít nhất một sản phẩm. Không đọc được danh sách sản phẩm thì giữ mọi danh mục; lỗi `/categories` vẫn báo lỗi như cũ.
+- Trang Store chỉ hiện tab có hàng (hiện chỉ còn MUSIC, MERCH ẩn); link cũ `/store?category=merch` tự chuyển sang danh mục đầu tiên có hàng và sửa URL. Section STORE trang chủ cũng ẩn nút MERCH sau khi API trả lời (lỗi thì giữ cả hai nút).
+- Khi có sản phẩm MERCH đầu tiên, tab và nút tự hiện lại, không cần sửa code. Không đổi API/contract; `getCategories` giữ nguyên (BE baseline test vẫn import).
+- Kiểm tra: build, FE unit 66/66 (3 test mới), resource-build 5/5, BE `tests/baseline.test.cjs` 34 pass/1 skip; browser QA 1440 và 375 trên Vite local proxy tới API Production: trang chủ chỉ còn nút MUSIC, `/store?category=merch` chuyển về MUSIC kèm sản phẩm, không lỗi console, không tràn ngang.
+
 ## 2026-11-30 — Giỏ hàng tự đối chiếu với server
 
 - Lỗi: giỏ lưu trong localStorage nên sản phẩm bị xoá/hết hàng trong Admin vẫn nằm trong giỏ, Checkout báo "Some items are no longer available" và bắt khách tự bấm Remove; giá/tên/ảnh cũ cũng giữ nguyên.
