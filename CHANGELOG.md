@@ -1,5 +1,13 @@
 # Changelog — LAH Public FE
 
+## 2026-11-30 — Giỏ hàng tự đối chiếu với server
+
+- Lỗi: giỏ lưu trong localStorage nên sản phẩm bị xoá/hết hàng trong Admin vẫn nằm trong giỏ, Checkout báo "Some items are no longer available" và bắt khách tự bấm Remove; giá/tên/ảnh cũ cũng giữ nguyên.
+- `CartProvider` gọi `/api/checkout/quote` (đã có, chỉ tính giá, không tạo đơn) khi trang commerce mở và mỗi khi đổi sản phẩm/số lượng (trễ 300 ms, huỷ nếu giỏ đổi giữa chừng). Sản phẩm nằm trong `unavailableIds` bị bỏ khỏi giỏ; sản phẩm còn lại nhận tên, loại, giá, ảnh mới nhất; số lượng giữ nguyên; lỗi mạng/server thì giỏ không đổi.
+- Thông báo `CartRemovedNotice` ở giỏ hàng và Checkout: "\"…\" is no longer available and was removed from your cart.", có nút đóng, tự ẩn khi thêm sản phẩm mới.
+- Hàm thuần `reconcileCart` trong `src/utils/cartData.js`, test `src/utils/cartReconcile.test.js`. Không đổi API/contract; giá vẫn do server tính lại khi tạo đơn.
+- Kiểm tra: build, unit 63/63, resource-build 5/5; browser QA trên Vite local proxy tới API Production với giỏ cũ chứa `ai-ngo-i-anh-test` (đã xoá) và `ai-ngoai-anh-tab` giá cũ: sản phẩm cũ bị bỏ kèm thông báo, sản phẩm mới cập nhật 200.000 ₫, form thanh toán hiện bình thường; một lần gọi quote mỗi lần tải trang; desktop 1440 và mobile 375.
+
 ## 2026-11-30 — Video tự dùng thumbnail YouTube khi chưa có poster
 
 - Slide VIDEO trong carousel NEWS và ảnh nền section VIDEO dùng component mới `VideoPoster`: ưu tiên poster upload trong Admin, nếu không có thì lấy thumbnail YouTube của chính video (`maxresdefault` 1280×720, thiếu thì `hqdefault`), không có gì thì không hiện ảnh như trước.
