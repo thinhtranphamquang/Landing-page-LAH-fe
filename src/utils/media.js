@@ -13,6 +13,20 @@ export function getYouTubeId(value) {
   } catch { return ""; }
 }
 
+// YouTube serves a public thumbnail for every video. maxresdefault (1280x720)
+// is missing on some videos; hqdefault (480x360) always exists.
+export function getYouTubeThumbnail(videoUrl, quality = "maxresdefault") {
+  const id = getYouTubeId(videoUrl);
+  return id ? `https://i.ytimg.com/vi/${id}/${quality}.jpg` : "";
+}
+
+// Poster sources to try in order: the poster uploaded in Admin, then the
+// video's own YouTube thumbnail (large, then the size that always exists).
+export function getVideoPosterCandidates(imageUrl, videoUrl) {
+  return [imageUrl, getYouTubeThumbnail(videoUrl), getYouTubeThumbnail(videoUrl, "hqdefault")]
+    .filter((src, index, all) => typeof src === "string" && src && all.indexOf(src) === index);
+}
+
 export function isDirectVideoUrl(value) {
   try {
     const url = new URL(value, "https://lah.invalid");
