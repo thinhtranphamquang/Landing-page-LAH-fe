@@ -76,7 +76,7 @@ export function CartSidebar() {
                       <h3>
                         {item.title} {item.type}
                       </h3>
-                      <p>Ships on: {item.shipsOn}</p>
+                      {item.shipsOn ? <p>{item.deliveryType === "DIGITAL" ? "Delivery" : "Ships on"}: {item.shipsOn}</p> : null}
                     </div>
                     <span>{formatPrice(item.price)}</span>
                   </div>

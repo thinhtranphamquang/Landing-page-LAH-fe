@@ -76,11 +76,12 @@ export function ProductPage() {
     );
   }
 
-  const decreaseQuantity = () => setQuantity((current) => Math.max(1, current - 1));
+  const isDigital = product.deliveryType === "DIGITAL";
+  const decreaseQuantity =() => setQuantity((current) => Math.max(1, current - 1));
   const increaseQuantity = () => setQuantity((current) => Math.min(10, current + 1));
   const handleAddToCart = () => {
     if (product.status === "SOLD OUT") return;
-    addItem(product, quantity);
+    addItem(product, isDigital ? 1 : quantity);
     openCart();
   };
 
@@ -88,6 +89,7 @@ export function ProductPage() {
     <div className="page-shell theme-store">
       <StoreNavbar />
       <main className="site-main store-page-main product-page-main">
+        <a className="store-back-link" href="/store">← Back to Store</a>
         <div className="product-layout">
           <div className="product-media">
             <img src={product.imageUrl} alt={`${product.title} ${product.type}`} />
@@ -104,18 +106,21 @@ export function ProductPage() {
               </span>
             </header>
 
-            <div className="product-quantity-block">
-              <p>Quantity</p>
-              <div className="product-quantity-controls" aria-label="Quantity selector">
-                <button type="button" onClick={decreaseQuantity} aria-label="Decrease quantity">
-                  -
-                </button>
-                <span>{quantity}</span>
-                <button type="button" onClick={increaseQuantity} aria-label="Increase quantity">
-                  +
-                </button>
+            {/* A digital download is bought once per order, so there is no quantity to pick. */}
+            {isDigital ? null : (
+              <div className="product-quantity-block">
+                <p>Quantity</p>
+                <div className="product-quantity-controls" aria-label="Quantity selector">
+                  <button type="button" onClick={decreaseQuantity} aria-label="Decrease quantity">
+                    -
+                  </button>
+                  <span>{quantity}</span>
+                  <button type="button" onClick={increaseQuantity} aria-label="Increase quantity">
+                    +
+                  </button>
+                </div>
               </div>
-            </div>
+            )}
 
             <button
               className="product-add-to-cart"
@@ -127,7 +132,7 @@ export function ProductPage() {
               {product.status === "SOLD OUT" ? "Sold out" : "Add to cart"}
             </button>
 
-            <p className="product-ships-on">Ships on: {product.shipsOn}</p>
+            {product.shipsOn ? <p className="product-ships-on">{isDigital ? "Delivery" : "Ships on"}: {product.shipsOn}</p> : null}
 
             <div className="product-note">
               <p>{product.availabilityNote}</p>

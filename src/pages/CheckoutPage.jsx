@@ -150,8 +150,7 @@ export function CheckoutPage() {
       <StoreNavbar />
       <main className="checkout-main">
         <section className="checkout-contact-panel" aria-labelledby="checkout-contact-title">
-          <div className="checkout-brand-lockup" aria-label="LAH Official Store"><span>LAH</span><small>Official Store</small></div>
-          <header className="checkout-section-header"><p className="section-index">{pending ? `Order ${pending.order.orderCode}` : "Checkout"}</p><h1 id="checkout-contact-title">C H E C K O U T</h1></header>
+          <header className="checkout-section-header">{pending ? <p className="section-index">{`Order ${pending.order.orderCode}`}</p> : null}<h1 id="checkout-contact-title"><span aria-hidden="true">C H E C K O U T</span><span className="sr-only">Checkout</span></h1></header>
           {result && <div className="checkout-payment-panel" role="status" aria-live="polite">
             <h2>{(RESULT_COPY[result.status] || RESULT_COPY.PAYMENT_INIT_FAILED)[0]}</h2>
             <p>{(RESULT_COPY[result.status] || RESULT_COPY.PAYMENT_INIT_FAILED)[1]}</p>
@@ -221,10 +220,10 @@ export function CheckoutPage() {
               </section>
             </form>}
           </>}
-          <a href="/store">Back to Store</a>
+          <a className="store-back-link" href="/store">← Back to Store</a>
         </section>
         <aside className="checkout-summary-panel" aria-labelledby="checkout-summary-title">
-          <header className="checkout-section-header"><p className="section-index">{itemCount} item{itemCount === 1 ? "" : "s"}</p><h2 id="checkout-summary-title">Y O U R&nbsp;&nbsp;C A R T</h2></header>
+          <header className="checkout-section-header"><p className="section-index">{itemCount} item{itemCount === 1 ? "" : "s"}</p><h2 id="checkout-summary-title"><span aria-hidden="true">Y O U R&nbsp;&nbsp;C A R T</span><span className="sr-only">Your cart</span></h2></header>
           <div className="checkout-order-list">
             {items.length ? (quote?.items || items).map(item => <article className="checkout-order-item" key={item.id}>
               <div className="checkout-order-thumb"><img src={item.imageUrl} alt={item.title} loading="lazy" /><span>{item.quantity}</span></div>
