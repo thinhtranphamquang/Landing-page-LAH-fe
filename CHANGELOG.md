@@ -1,5 +1,11 @@
 # Changelog — LAH Public FE
 
+## 2026-11-30 — Trang sản phẩm chia 50/50
+
+- Người dùng duyệt trong chat: trang sản phẩm đổi từ 2 cột lệch (~61/39, trải hết màn hình) sang 2 cột bằng nhau trong khung giữa tối đa 72rem, khoảng cách 2–4rem.
+- Khung ảnh ôm sát ảnh (viền mảnh, nền trắng), bỏ dải nền be hai bên; ảnh vẫn hiện trọn. Cột thông tin sticky trên desktop; mobile giữ một cột như cũ.
+- Chỉ `commerce.css`, không đổi API/cart/checkout. Kiểm tra: build, 56/56 unit, resource-build 5/5; browser QA 1920, 1440 và 375 trên Vite local proxy tới API Production.
+
 ## 2026-11-30 — Sửa giao diện Store/Product/Checkout/Cart trước go-live
 
 - Store: bấm lại tab đang chọn không còn làm trống danh sách ("No products found"); card hiện giá; ảnh hiện trọn (contain) thay vì bị cắt.
