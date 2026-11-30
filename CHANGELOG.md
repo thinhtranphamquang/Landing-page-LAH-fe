@@ -1,5 +1,12 @@
 # Changelog — LAH Public FE
 
+## 2026-11-30 — Bấm ảnh sản phẩm để phóng to
+
+- Người dùng duyệt trong chat: ảnh sản phẩm là nút (icon kính lúp) mở ảnh gốc trong `<dialog>` modal. Desktop: ảnh vừa màn hình (1440×900 → 804px thay vì ~518px). Điện thoại: ảnh rộng 250vw, kéo để xem, mở ở giữa ảnh.
+- Đóng bằng nút ×, phím Esc hoặc bấm ra ngoài ảnh; bấm vào ảnh không đóng (để kéo trên điện thoại). Focus vào nút × khi mở, trả về ảnh khi đóng; khoá cuộn trang khi mở; tôn trọng reduced motion.
+- Lý do: ảnh Admin lưu 1920px vẫn nét, nhưng trang chỉ hiển thị ~500px nên chi tiết nhỏ (khuông nhạc, chữ phụ) trông vỡ.
+- Chỉ `ProductPage.jsx` và `commerce.css`. Kiểm tra: build, 56/56 unit, resource-build 5/5; browser QA 1440 (chuột, bàn phím Enter/Esc, bấm ngoài) và 375 (mở, kéo, chạm ảnh không đóng, nút ×) trên Vite local proxy tới API Production.
+
 ## 2026-11-30 — Quy tắc commit
 
 - `AGENTS.md`: thêm quy tắc Conventional Commits và yêu cầu mọi nội dung đưa lên GitHub (commit, tên nhánh, PR, comment review) viết bằng tiếng Anh; tài liệu trong repo vẫn tiếng Việt. Quy tắc giống nhau ở ba repo.

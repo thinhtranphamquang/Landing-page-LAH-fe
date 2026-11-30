@@ -1,6 +1,6 @@
 import { CommerceLayout } from '../components/layout/CommerceLayout';
 import { formatPrice } from "../utils/money";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { CookieBanner } from "../components/elements";
 import { Footer } from "../components/layout/Footer";
 import { StoreNavbar } from "../components/layout/StoreNavbar";
@@ -25,6 +25,26 @@ export function ProductPage() {
   const [retry, setRetry] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const { addItem, openCart } = useCart();
+  const zoomRef = useRef(null);
+
+  // Native <dialog>: showModal() traps focus, Esc closes it and focus returns to the trigger.
+  const openZoom = () => {
+    const dialog = zoomRef.current;
+    if (!dialog || dialog.open) return;
+    dialog.showModal();
+    document.documentElement.classList.add("is-zoom-open");
+    // On phones the image is wider than the screen and pans: start from the middle.
+    window.requestAnimationFrame(() => {
+      dialog.scrollLeft = (dialog.scrollWidth - dialog.clientWidth) / 2;
+      dialog.scrollTop = (dialog.scrollHeight - dialog.clientHeight) / 2;
+    });
+  };
+  const closeZoom = () => zoomRef.current?.close();
+  // Taps on the image itself must not close it (phones pan by dragging it).
+  const handleZoomClick = (event) => { if (event.target.tagName !== "IMG") closeZoom(); };
+  const handleZoomClosed = () => document.documentElement.classList.remove("is-zoom-open");
+
+  useEffect(() => () => document.documentElement.classList.remove("is-zoom-open"), []);
 
   useEffect(() => {
     let isMounted = true;
@@ -92,8 +112,36 @@ export function ProductPage() {
         <a className="store-back-link" href="/store">← Back to Store</a>
         <div className="product-layout">
           <div className="product-media">
-            <img src={product.imageUrl} alt={`${product.title} ${product.type}`} />
+            <button
+              className="product-media-zoom"
+              type="button"
+              onClick={openZoom}
+              aria-haspopup="dialog"
+              aria-label={`View larger image of ${product.title}`}
+            >
+              <img src={product.imageUrl} alt={`${product.title} ${product.type}`} />
+              <span className="product-zoom-hint" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" strokeWidth="1.8" />
+                  <path d="M15 15l5 5M10.5 8v5M8 10.5h5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                </svg>
+              </span>
+            </button>
           </div>
+
+          {/* Click outside the image, the close button or Esc closes it. */}
+          <dialog
+            ref={zoomRef}
+            className="product-zoom-dialog"
+            aria-label={`${product.title} — larger image`}
+            onClick={handleZoomClick}
+            onClose={handleZoomClosed}
+          >
+            <button className="product-zoom-close" type="button" onClick={closeZoom} aria-label="Close larger image">
+              ×
+            </button>
+            <img src={product.imageUrl} alt={`${product.title} ${product.type}`} />
+          </dialog>
 
           <section className="product-details">
             <header className="product-header">

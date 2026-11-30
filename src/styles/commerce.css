@@ -563,6 +563,135 @@
   background: #ffffff;
 }
 
+/* Click-to-zoom: the cover is a button that opens the full-size image in a modal dialog. */
+.product-media-zoom {
+  position: relative;
+  display: block;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.product-media-zoom:focus-visible {
+  outline: 2px solid #161616;
+  outline-offset: 4px;
+}
+
+.product-zoom-hint {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  color: #161616;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.18);
+  transition: transform 180ms ease;
+}
+
+.product-zoom-hint svg {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+
+.product-media-zoom:hover .product-zoom-hint,
+.product-media-zoom:focus-visible .product-zoom-hint {
+  transform: scale(1.08);
+}
+
+.product-zoom-dialog {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: clamp(1rem, 4vw, 3rem);
+  border: 0;
+  background: rgba(12, 12, 12, 0.92);
+  cursor: zoom-out;
+}
+
+.product-zoom-dialog[open] {
+  display: grid;
+  place-items: center;
+  animation: product-zoom-in 180ms ease-out;
+}
+
+.product-zoom-dialog::backdrop {
+  background: transparent;
+}
+
+.product-zoom-dialog img {
+  display: block;
+  /* Percentages do not resolve inside the dialog grid: cap by the viewport minus padding. */
+  max-width: calc(100vw - 2 * clamp(1rem, 4vw, 3rem));
+  max-height: calc(100vh - 2 * clamp(1rem, 4vw, 3rem));
+  max-height: calc(100dvh - 2 * clamp(1rem, 4vw, 3rem));
+  object-fit: contain;
+  cursor: default;
+}
+
+/* Phones: a fitted image would be no bigger than the page one, so show it wider and let it pan. */
+@media (max-width: 640px) {
+  .product-zoom-dialog[open] {
+    display: block;
+    overflow: auto;
+    padding: 0;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .product-zoom-dialog img {
+    width: 250vw;
+    max-width: none;
+    max-height: none;
+    margin: auto;
+  }
+}
+
+.product-zoom-close {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 50%;
+  color: #ffffff;
+  background: rgba(0, 0, 0, 0.35);
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.product-zoom-close:hover,
+.product-zoom-close:focus-visible {
+  color: #161616;
+  background: #ffffff;
+  outline: none;
+}
+
+html.is-zoom-open {
+  overflow: hidden;
+}
+
+@keyframes product-zoom-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-zoom-dialog[open] { animation: none; }
+  .product-zoom-hint { transition: none; }
+}
+
 .product-details {
   position: sticky;
   top: 2rem;
