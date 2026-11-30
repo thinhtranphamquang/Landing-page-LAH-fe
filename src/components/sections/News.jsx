@@ -6,6 +6,7 @@ import {
   getPreviousNewsSlideIndex,
 } from "./newsCarouselUtils";
 import { VideoModal } from "../elements/VideoModal";
+import { VideoPoster } from "../elements/VideoPoster";
 
 function isExternalUrl(url) {
   return /^https?:\/\//.test(url);
@@ -103,7 +104,7 @@ function VideoSlide({ slide, onPlay }) {
   return (
     <article className="news-hero-slide news-hero-slide-video">
       <button className="news-hero-video-thumb" type="button" aria-label={`Play ${slide.title}`} onClick={onPlay}>
-        {slide.imageUrl ? <img src={slide.imageUrl} alt="" loading="lazy" aria-hidden="true" /> : null}
+        <VideoPoster imageUrl={slide.imageUrl} videoUrl={slide.videoUrl} alt="" loading="lazy" aria-hidden="true" />
         <span className="news-hero-play-mark" aria-hidden="true">
           &#9658;
         </span>

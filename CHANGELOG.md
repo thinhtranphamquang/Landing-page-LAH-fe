@@ -1,5 +1,12 @@
 # Changelog — LAH Public FE
 
+## 2026-11-30 — Video tự dùng thumbnail YouTube khi chưa có poster
+
+- Slide VIDEO trong carousel NEWS và ảnh nền section VIDEO dùng component mới `VideoPoster`: ưu tiên poster upload trong Admin, nếu không có thì lấy thumbnail YouTube của chính video (`maxresdefault` 1280×720, thiếu thì `hqdefault`), không có gì thì không hiện ảnh như trước.
+- YouTube trả ảnh xám 120×90 (status 404 nhưng vẫn `load`) khi thiếu thumbnail, nên ảnh ≤ 120px từ `i.ytimg.com` được coi là thiếu và chuyển sang nguồn kế tiếp.
+- Helper `getYouTubeThumbnail`, `getVideoPosterCandidates` trong `src/utils/media.js`, test `src/utils/videoPoster.test.js`. Không đổi API/contract hay dữ liệu CMS; ảnh là thumbnail thật của video, không phải sample.
+- Kiểm tra: build, unit 59/59, resource-build 5/5; browser QA 1440 và 375 trên Vite local proxy tới API Production: slide NEWS hiện thumbnail 1280×720, section VIDEO có poster dưới teaser, không tràn ngang.
+
 ## 2026-11-30 — Quy tắc commit
 
 - `AGENTS.md`: thêm quy tắc Conventional Commits và yêu cầu mọi nội dung đưa lên GitHub (commit, tên nhánh, PR, comment review) viết bằng tiếng Anh; tài liệu trong repo vẫn tiếng Việt. Quy tắc giống nhau ở ba repo.
