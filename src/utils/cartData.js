@@ -1,3 +1,32 @@
+// Bring a stored cart in line with the server quote. Products deleted or sold
+// out in Admin come back as unavailableIds and are dropped; the rest take the
+// current title, type, price and image. Quantities are kept. Any other failure
+// (network, server) leaves the cart unchanged.
+export function reconcileCart(items, quoteResult) {
+  if (!quoteResult) return { items, removed: [] };
+  if (!quoteResult.ok) {
+    const gone = new Set(Array.isArray(quoteResult.unavailableIds) ? quoteResult.unavailableIds : []);
+    if (!gone.size) return { items, removed: [] };
+    return { items: items.filter(item => !gone.has(item.id)), removed: items.filter(item => gone.has(item.id)) };
+  }
+  const fresh = new Map((quoteResult.quote?.items || []).map(item => [item.id, item]));
+  return {
+    items: items.map(item => {
+      const latest = fresh.get(item.id);
+      if (!latest) return item;
+      return {
+        ...item,
+        title: typeof latest.title === 'string' ? latest.title : item.title,
+        type: typeof latest.type === 'string' ? latest.type : item.type,
+        price: Number.isSafeInteger(latest.price) && latest.price >= 0 ? latest.price : item.price,
+        imageUrl: typeof latest.imageUrl === 'string' && latest.imageUrl ? latest.imageUrl : item.imageUrl,
+        deliveryType: ['DIGITAL', 'PHYSICAL'].includes(latest.deliveryType) ? latest.deliveryType : item.deliveryType,
+      };
+    }),
+    removed: [],
+  };
+}
+
 // Retain IDs/quantities from legacy carts; cached display prices never authorize payment.
 export function sanitizeCart(value) {
   if (!Array.isArray(value)) return [];
