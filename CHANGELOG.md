@@ -1,5 +1,14 @@
 # Changelog — LAH Public FE
 
+## 2026-11-30 — Sửa giao diện Store/Product/Checkout/Cart trước go-live
+
+- Store: bấm lại tab đang chọn không còn làm trống danh sách ("No products found"); card hiện giá; ảnh hiện trọn (contain) thay vì bị cắt.
+- Product: thêm link "← Back to Store"; ảnh hiện trọn; sản phẩm DIGITAL ẩn ô số lượng (luôn thêm 1) và ghi "Delivery:" thay "Ships on:".
+- Checkout: nền chia đôi chỉ nằm sau hai cột, không lem xuống footer/navbar; bỏ khối "LAH Official Store" lặp với navbar và nhãn "Checkout" thừa; link Back to Store có style; mobile giữ giá cùng hàng với tên sản phẩm.
+- Cart sidebar: nút −/+/xoá to hơn, gom thành pill và canh hai đầu; DIGITAL ghi "Delivery:".
+- A11y: tiêu đề "S T O R E", "C H E C K O U T", "Y O U R C A R T" có tên đọc bình thường cho trình đọc màn hình (chữ giãn chỉ hiển thị).
+- Không đổi API/cart/checkout contract, BE hay CMS. Kiểm tra: `npm run build`, 56/56 unit, resource-build 5/5; browser QA desktop 1440 và mobile 375 trên Vite local proxy tới API Production (chỉ GET/quote, không tạo đơn). Chưa kiểm trên Production/Preview Vercel và thiết bị thật.
+
 ## 2026-11-27 — Dọn docs lỗi thời (P1)
 
 - `docs/NEW_DEVICE_SETUP.md` (giống nhau ở ba repo): bỏ SHA lịch sử, nhắc `CLAUDE.md`/`docs/history/`, thêm nhóm env checkout/media.

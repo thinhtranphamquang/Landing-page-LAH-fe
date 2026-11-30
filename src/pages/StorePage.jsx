@@ -5,6 +5,7 @@ import { Footer } from "../components/layout/Footer";
 import { StoreNavbar } from "../components/layout/StoreNavbar";
 import { useEdgeCursor } from "../hooks";
 import { getCategories, getProducts } from "../services/storeService";
+import { formatPrice } from "../utils/money";
 
 const INITIAL_VISIBLE_COUNT = 6;
 function getInitialCategory() {
@@ -57,6 +58,8 @@ export function StorePage() {
   }, [activeCategory, page, retry]);
 
   const handleCategoryChange = (categoryId) => {
+    // Re-selecting the active tab must not clear the list: the fetch effect would not run again.
+    if (categoryId === activeCategory) return;
     setActiveCategory(categoryId);
     setProducts([]);
     setPage(1);
@@ -73,7 +76,7 @@ export function StorePage() {
       <main className="site-main store-page-main">
         <header className="store-page-header">
           <p className="section-index">Official Store</p>
-          <h1>S T O R E</h1>
+          <h1><span aria-hidden="true">S T O R E</span><span className="sr-only">Store</span></h1>
         </header>
 
         <div className="store-filter-nav" role="tablist" aria-label="Store categories">
@@ -114,6 +117,7 @@ export function StorePage() {
                   <div className="store-product-copy">
                     <h2>{item.title}</h2>
                     <p>{item.typeLabel}</p>
+                    {item.price != null ? <p className="store-product-price">{formatPrice(item.price)}</p> : null}
                   </div>
                 </a>
               </article>
