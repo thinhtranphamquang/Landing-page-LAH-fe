@@ -1,5 +1,10 @@
 # Changelog — LAH Public FE
 
+## 2026-11-30 — Giỏ hàng: sản phẩm số luôn số lượng 1
+
+- Giỏ hàng hiện "1 download" thay cho nút +/− với sản phẩm DIGITAL; `addItem`/`increaseItem` không tăng quá 1; `sanitizeCart` và `reconcileCart` (`src/utils/cartData.js`) đưa giỏ cũ trong localStorage về 1. Đi cùng thay đổi BE tính PDF một lần mỗi đơn.
+- Codex viết thay đổi, Claude review. Kiểm tra: build, FE unit 68/68, resource-build 5/5, BE `test:db` 166/166 (gồm contract FE). Chưa QA trình duyệt (DB test local không có sản phẩm). Chưa deploy.
+
 ## 2026-11-30 — Tự ẩn danh mục Store chưa có sản phẩm
 
 - `getActiveCategories` (`src/services/storeApiCore.js`): lấy `/categories` và `/products`, chỉ giữ danh mục có ít nhất một sản phẩm. Không đọc được danh sách sản phẩm thì giữ mọi danh mục; lỗi `/categories` vẫn báo lỗi như cũ.
