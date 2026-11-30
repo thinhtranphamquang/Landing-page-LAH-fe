@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { CookieBanner } from "../components/elements";
 import { hasPaymentLogo, PaymentMethodLogo } from "../components/elements/PaymentMethodLogo";
 import { VietQrPayment } from "../components/elements/VietQrPayment";
+import { CartRemovedNotice } from "../components/layout/CartRemovedNotice";
 import { Footer } from "../components/layout/Footer";
 import { StoreNavbar } from "../components/layout/StoreNavbar";
 import { useCart } from "../context";
@@ -151,6 +152,7 @@ export function CheckoutPage() {
       <main className="checkout-main">
         <section className="checkout-contact-panel" aria-labelledby="checkout-contact-title">
           <header className="checkout-section-header">{pending ? <p className="section-index">{`Order ${pending.order.orderCode}`}</p> : null}<h1 id="checkout-contact-title"><span aria-hidden="true">C H E C K O U T</span><span className="sr-only">Checkout</span></h1></header>
+          {!pending && !result && <CartRemovedNotice />}
           {result && <div className="checkout-payment-panel" role="status" aria-live="polite">
             <h2>{(RESULT_COPY[result.status] || RESULT_COPY.PAYMENT_INIT_FAILED)[0]}</h2>
             <p>{(RESULT_COPY[result.status] || RESULT_COPY.PAYMENT_INIT_FAILED)[1]}</p>

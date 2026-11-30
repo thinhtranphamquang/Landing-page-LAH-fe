@@ -43,3 +43,22 @@ test("absolute public CDN product images pass through unchanged",async()=>{
   assert.equal(items[0].imageUrl,cdn);
   assert.equal(items[1].imageUrl,"https://api.example.test/api/media/abc");
 });
+test("active categories hide categories without products", async () => {
+  const api = createStoreApi({ get: async (url) => ({ data: url === "/categories"
+    ? [{ category_id: "merch", label: "MERCH" }, { category_id: "music", label: "MUSIC" }]
+    : [{ product_id: "ai-ngoai-anh-tab", category_id: "music", price: "200000.00" }] }) });
+  const result = await api.getActiveCategories();
+  assert.equal(result.source, "api");
+  assert.deepEqual(result.categories.map(category => category.id), ["music"]);
+});
+test("active categories keep every category when products cannot be read", async () => {
+  const api = createStoreApi({ get: async (url) => {
+    if (url === "/categories") return { data: [{ category_id: "merch" }, { category_id: "music" }] };
+    throw Error("offline");
+  } });
+  assert.deepEqual((await api.getActiveCategories()).categories.map(category => category.id), ["merch", "music"]);
+});
+test("active categories report a categories failure as an error", async () => {
+  const result = await createStoreApi({ get: async () => { throw Error("offline"); } }).getActiveCategories();
+  assert.equal(result.source, "error"); assert.deepEqual(result.categories, []);
+});

@@ -4,7 +4,7 @@ import { CookieBanner, CustomCursor } from "../components/elements";
 import { Footer } from "../components/layout/Footer";
 import { StoreNavbar } from "../components/layout/StoreNavbar";
 import { useEdgeCursor } from "../hooks";
-import { getCategories, getProducts } from "../services/storeService";
+import { getActiveCategories, getProducts } from "../services/storeService";
 import { formatPrice } from "../utils/money";
 
 const INITIAL_VISIBLE_COUNT = 6;
@@ -35,10 +35,21 @@ export function StorePage() {
 
   useEffect(() => {
     let active = true;
-    getCategories().then((result) => {
+    // Only categories with products get a tab (MERCH is hidden while empty).
+    getActiveCategories().then((result) => {
       if (!active) return;
       setCategories(result.categories);
       setCategoryError(Boolean(result.error));
+      // An old link such as /store?category=merch would land on an empty, unlisted
+      // category: switch to the first one that has products.
+      const ids = result.categories.map((category) => category.id);
+      setActiveCategory((current) => {
+        if (!ids.length || ids.includes(current)) return current;
+        setProducts([]);
+        setPage(1);
+        if (typeof window !== "undefined") window.history.replaceState({}, "", `/store?category=${encodeURIComponent(ids[0])}`);
+        return ids[0];
+      });
     });
     return () => { active = false; };
   }, [retry]);

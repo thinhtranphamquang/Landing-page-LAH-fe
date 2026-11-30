@@ -1,6 +1,7 @@
 import { formatPrice } from "../../utils/money";
 import React, { useEffect } from "react";
 import { useCart } from "../../context";
+import { CartRemovedNotice } from "./CartRemovedNotice";
 
 
 function TrashIcon() {
@@ -65,6 +66,7 @@ export function CartSidebar() {
         </header>
 
         <div className="cart-sidebar-body">
+          <CartRemovedNotice />
           {items.length ? (
             items.map((item) => (
               <article className="cart-line-item" key={item.id}>

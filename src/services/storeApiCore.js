@@ -34,5 +34,17 @@ export function createStoreApi(apiClient) {
       return { categories: data.map(transformCategory), source: "api", error: null };
     } catch (error) { return { categories: [], source: "error", error }; }
   };
-  return { getProducts, getProductById, getCategories };
+  // Categories that have at least one product, so empty ones (e.g. MERCH before
+  // any merch exists) are hidden. If the product list cannot be read, every
+  // category is kept: better a tab that may be empty than a missing one.
+  const getActiveCategories = async () => {
+    const [result, products] = await Promise.all([
+      getCategories(),
+      apiClient.get("/products").then(({ data }) => (Array.isArray(data) ? data : null), () => null),
+    ]);
+    if (result.source === "error" || !products) return result;
+    const used = new Set(products.map((row) => transformProduct(row).category));
+    return { ...result, categories: result.categories.filter((category) => used.has(category.id)) };
+  };
+  return { getProducts, getProductById, getCategories, getActiveCategories };
 }

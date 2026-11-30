@@ -1,8 +1,10 @@
-import { sanitizeCart } from "../utils/cartData";
+import { quoteCheckout } from "../services/checkoutService";
+import { reconcileCart, sanitizeCart } from "../utils/cartData";
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 
 const CartContext = createContext(null);
 const CART_STORAGE_KEY = "lah-store-cart";
+const REVALIDATE_DELAY_MS = 300;
 
 function readStoredCart() {
   if (typeof window === "undefined") {
@@ -35,6 +37,9 @@ function toCartItem(product, quantity) {
 export function CartProvider({ children }) {
   const [items, setItems] = useState(readStoredCart);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  // Titles of products the server no longer sells, removed from this cart on the last check.
+  const [removedTitles, setRemovedTitles] = useState([]);
+  const cartKey = items.map((item) => `${item.id}:${item.quantity}`).join("|");
 
   useEffect(() => {
     try {
@@ -44,8 +49,28 @@ export function CartProvider({ children }) {
     }
   }, [items]);
 
+  // The cart lives in localStorage, so a product deleted or sold out in Admin
+  // would stay here forever. Check it against the server whenever its products
+  // or quantities change (including on page load); any edit in between cancels
+  // the pending check, so the result always matches the current cart.
+  useEffect(() => {
+    if (!items.length) return undefined;
+    let active = true;
+    const timer = window.setTimeout(async () => {
+      const result = await quoteCheckout(items);
+      if (!active) return;
+      const { items: next, removed } = reconcileCart(items, result);
+      setItems(next);
+      if (removed.length) {
+        setRemovedTitles((current) => [...current, ...removed.map((item) => [item.title, item.type].filter(Boolean).join(" ") || item.id)]);
+      }
+    }, REVALIDATE_DELAY_MS);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [cartKey]);
+
   const addItem = (product, quantity = 1) => {
     if (!product || product.status === "SOLD OUT" || !Number.isInteger(quantity) || quantity < 1) return;
+    setRemovedTitles([]);
     setItems((currentItems) => {
       const existingItem = currentItems.find((item) => item.id === product.id);
 
@@ -91,10 +116,12 @@ export function CartProvider({ children }) {
       decreaseItem,
       removeItem,
       clearCart: () => setItems([]),
+      removedTitles,
+      dismissRemoved: () => setRemovedTitles([]),
       openCart: () => setIsCartOpen(true),
       closeCart: () => setIsCartOpen(false),
     }),
-    [items, itemCount, subtotal, isCartOpen],
+    [items, itemCount, subtotal, isCartOpen, removedTitles],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

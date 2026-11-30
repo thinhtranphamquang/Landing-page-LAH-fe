@@ -296,6 +296,44 @@
   font-size: 0.95rem;
 }
 
+/* Shown when products the store no longer sells were removed from the cart. */
+.cart-removed-notice {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-left: 3px solid #b3261e;
+  color: #3f2a28;
+  background: #fbeceb;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.cart-removed-notice p {
+  margin: 0;
+}
+
+.cart-removed-notice button {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  margin: -0.35rem -0.4rem 0 0;
+  border: 0;
+  border-radius: 50%;
+  color: inherit;
+  background: transparent;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cart-removed-notice button:hover,
+.cart-removed-notice button:focus-visible {
+  background: rgba(0, 0, 0, 0.08);
+  outline: none;
+}
+
 .cart-sidebar-footer {
   display: grid;
   gap: 0.7rem;
