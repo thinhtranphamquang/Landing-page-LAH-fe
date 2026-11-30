@@ -1,5 +1,10 @@
 # Changelog — LAH Public FE
 
+## 2026-11-30 — Quy tắc commit
+
+- `AGENTS.md`: thêm quy tắc Conventional Commits và yêu cầu mọi nội dung đưa lên GitHub (commit, tên nhánh, PR, comment review) viết bằng tiếng Anh; tài liệu trong repo vẫn tiếng Việt. Quy tắc giống nhau ở ba repo.
+- Chỉ tài liệu: không đổi runtime. Kiểm tra diff và secret; không chạy lại app suites.
+
 ## 2026-11-30 — Trang sản phẩm chia 50/50
 
 - Người dùng duyệt trong chat: trang sản phẩm đổi từ 2 cột lệch (~61/39, trải hết màn hình) sang 2 cột bằng nhau trong khung giữa tối đa 72rem, khoảng cách 2–4rem.

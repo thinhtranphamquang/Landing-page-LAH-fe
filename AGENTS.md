@@ -17,6 +17,7 @@ Repo này phụ trách landing/store/cart/checkout public và newsletter action 
 - Env đúng là `VITE_API_URL` có `/api`, không VITE_API_BASE_URL. Không DB/service-role/Resend secret trong Vite. Không ghi đè `.env` đã có hoặc in secret.
 - Checkout (chọn SePay/VietQR, QR, poll trạng thái) đang chạy Production vì BE đã bật `CHECKOUT_ENABLED`; FE không tự bật payment, không giả đơn hàng/thanh toán và không giao PDF từ trình duyệt (chỉ email do BE gửi sau khi xác nhận tiền). Không gửi email thử/đổi CMS thật chỉ để smoke test.
 - Kiểm tra Git status/HEAD/diff trước; fetch khi đối chiếu remote. Không reset/clean/stash thay đổi người dùng. Nhánh mới `claude/` (nhánh cũ trước 23/11 dùng `codex/`), stage explicit file đúng phạm vi. Production FE dùng release; không tự merge/deploy từ checklist.
+- Commit theo Conventional Commits: `<type>(<scope>): <mô tả>`, type là `feat`/`fix`/`docs`/`style`/`refactor`/`test`/`chore` (scope tuỳ chọn), dòng đầu ≤ 72 ký tự, thể mệnh lệnh, kết thúc bằng dòng `Co-Authored-By` khi agent tạo commit. **Mọi nội dung đưa lên GitHub viết bằng tiếng Anh**: commit message (tiêu đề và thân), tên nhánh, tiêu đề và mô tả PR, comment review. Tài liệu trong repo (AGENTS, handoff, CHANGELOG, specs) vẫn viết tiếng Việt.
 
 ## Kiểm chứng và bàn giao
 
