@@ -1,5 +1,10 @@
 # Changelog — LAH Public FE
 
+## 2026-12-01 — Ẩn bộ chọn ngôn ngữ ở footer
+
+- `Footer.jsx`: bỏ dropdown EN/VI/JP (chưa có bản dịch nên chọn không có tác dụng). Giữ `languageOptions` và CSS `.language-switcher` cho lúc làm tính năng dịch sau go-live.
+- Kiểm tra: build, FE unit 68/68, resource-build 5/5; QA trình duyệt Vite local `/store` ở desktop và 375: footer còn link Refunds & Support, email hỗ trợ, bản quyền; không tràn ngang, không lỗi console. Chưa deploy.
+
 ## 2026-12-01 — Bỏ link chính sách giả ở footer
 
 - `footerLinks` (`src/utils/siteData.js`): bỏ Privacy Policy, Cookie Policy, Cookie Choices (đều trỏ `#`), chỉ giữ "Refunds & Support". Link Privacy sẽ quay lại khi trang chính sách quyền riêng tư được phát hành (chủ dự án chọn go-live trước, làm Privacy trong 1–3 ngày).
