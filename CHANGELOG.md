@@ -1,5 +1,10 @@
 # Changelog — LAH Public FE
 
+## 2026-12-01 — Bỏ link chính sách giả ở footer
+
+- `footerLinks` (`src/utils/siteData.js`): bỏ Privacy Policy, Cookie Policy, Cookie Choices (đều trỏ `#`), chỉ giữ "Refunds & Support". Link Privacy sẽ quay lại khi trang chính sách quyền riêng tư được phát hành (chủ dự án chọn go-live trước, làm Privacy trong 1–3 ngày).
+- Kiểm tra: build, FE unit 68/68, resource-build 5/5. Chưa deploy.
+
 ## 2026-12-01 — Trang Refunds & Support
 
 - Trang mới `/refund-policy` (`src/pages/RefundPolicyPage.jsx`, `src/styles/policy.css`, lazy-load), song ngữ Anh/Việt theo nội dung chủ dự án duyệt 01/12: không hoàn tiền khi đổi ý; gửi lại hoặc hoàn 100% khi không giao được trong 3 ngày làm việc, sai/lỗi file, chuyển trùng/thừa, chuyển sau khi QR hết hạn, Đặt trước huỷ hoặc trễ quá 30 ngày; yêu cầu qua email hỗ trợ trong 7 ngày, trả lời trong 3 ngày làm việc, hoàn tiền trong 7 ngày làm việc. Người bán Lê Anh Huy; chưa công khai địa chỉ/SĐT (chủ dự án quyết định bổ sung sau).
