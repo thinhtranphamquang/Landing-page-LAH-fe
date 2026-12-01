@@ -151,6 +151,7 @@ export const footerLinks = [
   { label: "Privacy Policy", href: "#" },
   { label: "Cookie Policy", href: "#" },
   { label: "Cookie Choices", href: "#" },
+  { label: "Refunds & Support", href: "/refund-policy" },
 ];
 
 export const languageOptions = ["EN", "VI", "JP"];

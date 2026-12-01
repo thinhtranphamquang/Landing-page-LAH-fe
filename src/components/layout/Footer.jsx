@@ -11,6 +11,7 @@ export function Footer() {
               {link.label}
             </a>
           ))}
+          <a href="mailto:huytackebong2004@gmail.com">Support: huytackebong2004@gmail.com</a>
         </div>
         <p>Copyright © 2026 Lee Anh Huy All rights reserved.</p>
       </div>
