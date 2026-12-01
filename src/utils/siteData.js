@@ -147,10 +147,8 @@ export const storeItems = [
   },
 ];
 
+// Only real pages: the privacy policy link returns when that page is published.
 export const footerLinks = [
-  { label: "Privacy Policy", href: "#" },
-  { label: "Cookie Policy", href: "#" },
-  { label: "Cookie Choices", href: "#" },
   { label: "Refunds & Support", href: "/refund-policy" },
 ];
 
