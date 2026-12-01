@@ -1,5 +1,5 @@
 import React from "react";
-import { footerLinks, languageOptions } from "../../utils";
+import { footerLinks } from "../../utils";
 
 export function Footer() {
   return (
@@ -15,17 +15,7 @@ export function Footer() {
         </div>
         <p>Copyright © 2026 Lee Anh Huy All rights reserved.</p>
       </div>
-
-      <label className="language-switcher">
-        <span>Language</span>
-        <select defaultValue="EN" aria-label="Language switcher">
-          {languageOptions.map((option) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
-          ))}
-        </select>
-      </label>
+      {/* Language switcher removed until translations exist; languageOptions and its CSS stay for that work. */}
     </footer>
   );
 }
