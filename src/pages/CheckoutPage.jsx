@@ -210,9 +210,10 @@ export function CheckoutPage() {
                     <input type="checkbox" checked={form.acceptTerms} disabled={submitting} aria-invalid={!!errors.acceptTerms}
                       aria-describedby={errors.acceptTerms ? "acceptTerms-error" : undefined}
                       onChange={e => setForm(f => ({ ...f, acceptTerms: e.target.checked }))} />
-                    <span>I understand these are digital products delivered by email, and the download links are for my personal use.</span>
+                    <span>I understand these are digital products delivered by email, the download links are for my personal use, and I have read the <a href="/refund-policy" target="_blank" rel="noopener">Refunds &amp; Support policy</a>.</span>
                   </label>
                   {errors.acceptTerms && <p className="checkout-error" id="acceptTerms-error">{errors.acceptTerms}</p>}
+                  <small>Questions about your order? Email <a href="mailto:huytackebong2004@gmail.com">huytackebong2004@gmail.com</a></small>
                   {submitError && <div role="alert">
                     <p className="checkout-error">{submitError.message}</p>
                     {submitError.unavailableIds?.map(id => <button type="button" key={id} className="checkout-continue-button" onClick={() => removeItem(id)}>Remove {items.find(item => item.id === id)?.title || id}</button>)}

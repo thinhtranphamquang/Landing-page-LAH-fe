@@ -1,5 +1,11 @@
 # Changelog — LAH Public FE
 
+## 2026-12-01 — Trang Refunds & Support
+
+- Trang mới `/refund-policy` (`src/pages/RefundPolicyPage.jsx`, `src/styles/policy.css`, lazy-load), song ngữ Anh/Việt theo nội dung chủ dự án duyệt 01/12: không hoàn tiền khi đổi ý; gửi lại hoặc hoàn 100% khi không giao được trong 3 ngày làm việc, sai/lỗi file, chuyển trùng/thừa, chuyển sau khi QR hết hạn, Đặt trước huỷ hoặc trễ quá 30 ngày; yêu cầu qua email hỗ trợ trong 7 ngày, trả lời trong 3 ngày làm việc, hoàn tiền trong 7 ngày làm việc. Người bán Lê Anh Huy; chưa công khai địa chỉ/SĐT (chủ dự án quyết định bổ sung sau).
+- Footer thêm link "Refunds & Support" và email hỗ trợ; ô đồng ý ở Checkout dẫn tới chính sách (tab mới) và có dòng email hỗ trợ. Ba link Privacy/Cookie vẫn `#` (việc riêng).
+- Codex viết trang, Claude review. Kiểm tra: build, FE unit 68/68, resource-build 5/5; QA trình duyệt trên Vite local (proxy API Production, không tạo đơn) ở 1440 và 375: một H1, phần tiếng Việt có `lang="vi"`, không tràn ngang, không lỗi console, link chính sách ở Checkout mở `/refund-policy`. Chưa deploy.
+
 ## 2026-11-30 — Giỏ hàng: sản phẩm số luôn số lượng 1
 
 - Giỏ hàng hiện "1 download" thay cho nút +/− với sản phẩm DIGITAL; `addItem`/`increaseItem` không tăng quá 1; `sanitizeCart` và `reconcileCart` (`src/utils/cartData.js`) đưa giỏ cũ trong localStorage về 1. Đi cùng thay đổi BE tính PDF một lần mỗi đơn.
