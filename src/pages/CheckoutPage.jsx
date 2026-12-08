@@ -25,6 +25,18 @@ const RESULT_COPY = {
   CANCELLED: ["Order cancelled", "This order was cancelled."],
 };
 
+const SUPPORT_EMAIL = "huytackebong2004@gmail.com";
+// Shown until delivery so a mistyped address is noticed while the buyer is still here.
+function DeliveryEmail({ email, orderCode }) {
+  if (!email) return null;
+  return (
+    <p className="checkout-delivery-email">
+      Download links go to <strong>{email}</strong>. Wrong address? Email{" "}
+      <a href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`Order ${orderCode || ""} - wrong email`)}`}>{SUPPORT_EMAIL}</a> with your order code and we will resend them.
+    </p>
+  );
+}
+
 function useOrderStatus(pending, onFinal) {
   const [status, setStatus] = useState(pending?.order.status ?? null);
   const finalRef = useRef(onFinal);
@@ -72,7 +84,7 @@ export function CheckoutPage() {
   const [pending, setPending] = useState(() => (session() ? loadPendingOrder(session(), cartKey) : null));
   const status = useOrderStatus(pending, final => {
     if (final === 'ORDER_NOT_FOUND') { clearPendingOrder(session()); setPending(null); return; }
-    setResult({ status: final, orderCode: pending?.order.orderCode });
+    setResult({ status: final, orderCode: pending?.order.orderCode, deliveryEmail: pending?.order.deliveryEmail });
     if (['PAID', 'FULFILLED', 'NEEDS_REVIEW'].includes(final)) clearCart();
     clearPendingOrder(session()); setPending(null);
   });
@@ -128,8 +140,10 @@ export function CheckoutPage() {
       if (storage && ['QR_UNAVAILABLE', 'INVALID_RESPONSE'].includes(response.code)) resetAttempt(storage);
       setSubmitError(response); if (response.code === 'CART_CHANGED') setAttempt(value => value + 1); return;
     }
-    if (storage) savePendingOrder(storage, cartKey, key, response.order);
-    setPending({ token: key, order: response.order });
+    // The API does not echo the address back; keep what the buyer typed for this tab only.
+    const order = { ...response.order, deliveryEmail: form.email.trim() };
+    if (storage) savePendingOrder(storage, cartKey, key, order);
+    setPending({ token: key, order });
   };
   const field = (name, label, type = "text", autoComplete, hint) => {
     const describedBy = [hint && `${name}-hint`, errors[name] && `${name}-error`].filter(Boolean).join(" ") || undefined;
@@ -157,15 +171,17 @@ export function CheckoutPage() {
             <h2>{(RESULT_COPY[result.status] || RESULT_COPY.PAYMENT_INIT_FAILED)[0]}</h2>
             <p>{(RESULT_COPY[result.status] || RESULT_COPY.PAYMENT_INIT_FAILED)[1]}</p>
             {result.orderCode && <p>Order code: <strong>{result.orderCode}</strong></p>}
+            {['PAID', 'FULFILLED', 'NEEDS_REVIEW', 'EXPIRED'].includes(result.status) && <DeliveryEmail email={result.deliveryEmail} orderCode={result.orderCode} />}
             {['EXPIRED', 'PAYMENT_INIT_FAILED'].includes(result.status) && items.length > 0 && <button type="button" className="checkout-continue-button" onClick={() => { setResult(null); setAttempt(v => v + 1); }}>Start a new payment</button>}
           </div>}
           {pending && !result && (['PAID', 'FULFILLED', 'EXPIRED'].includes(status) ? <div className="checkout-payment-panel" role="status" aria-live="polite">
             <h2>{RESULT_COPY[status][0]}</h2><p>{RESULT_COPY[status][1]}</p><p>Order code: <strong>{pending.order.orderCode}</strong></p>
+            <DeliveryEmail email={pending.order.deliveryEmail} orderCode={pending.order.orderCode} />
             {status === 'EXPIRED' && <>
               <p>This page keeps checking for a few more minutes.</p>
               <button type="button" className="checkout-continue-button" onClick={() => { clearPendingOrder(session()); setPending(null); setAttempt(v => v + 1); }}>I have not paid — start a new payment</button>
             </>}
-          </div> : <VietQrPayment order={pending.order} status={status} />)}
+          </div> : <><VietQrPayment order={pending.order} status={status} /><DeliveryEmail email={pending.order.deliveryEmail} orderCode={pending.order.orderCode} /></>)}
           {!pending && !result && <>
             {current.loading && items.length > 0 && <p role="status">Checking latest prices and availability…</p>}
             {!current.loading && current.message && <div role="alert">
