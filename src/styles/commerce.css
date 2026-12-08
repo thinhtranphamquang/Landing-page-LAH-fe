@@ -844,6 +844,8 @@
   font-size: 0.86rem;
 }
 
+.checkout-delivery-email { margin: 1rem 0 0; font-size: 0.9rem; overflow-wrap: anywhere; }
+.checkout-delivery-email strong { font-weight: 800; }
 .checkout-digital-note {
   margin: 0;
   padding: 1rem;
