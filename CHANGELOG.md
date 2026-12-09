@@ -1,5 +1,10 @@
 # Changelog — LAH Public FE
 
+## 2026-12-08 — Hiện email nhận hàng khi thanh toán
+
+- `CheckoutPage.jsx`: dưới mã QR và trên các trạng thái đã thanh toán, hết hạn, cần kiểm tra hiện "Download links go to <email>" kèm link mailto hỗ trợ có sẵn mã đơn. Email lấy từ form và lưu cùng đơn đang chờ trong sessionStorage (API không trả lại email); hợp đồng API không đổi.
+- Kiểm tra: FE unit 68/68, build, resource-build 5/5. Chưa xem giao diện trên trình duyệt. Đã lên Production (`release` `aeb8067`, PR #70 → #71).
+
 ## 2026-12-01 — Ẩn bộ chọn ngôn ngữ ở footer
 
 - `Footer.jsx`: bỏ dropdown EN/VI/JP (chưa có bản dịch nên chọn không có tác dụng). Giữ `languageOptions` và CSS `.language-switcher` cho lúc làm tính năng dịch sau go-live.
