@@ -8,7 +8,7 @@ React/Vite public landing, Store, cart, checkout quote và newsletter confirmati
 2. [PROJECT_CONTEXT.md](../PROJECT_CONTEXT.md): source và hành vi Public FE.
 3. [Bàn giao liên repo](PROJECT_HANDOFF.md): quyết định, Git/cloud và phần chưa hoàn tất.
 4. [Thiết lập máy mới](NEW_DEVICE_SETUP.md): clone, env, local/test và giới hạn QA.
-5. [Design system](../LAH_DESIGN_SYSTEM.md), [Store API](../STORE_API.md), [deployment](../DEPLOYMENT.md).
+5. [Design system](LAH_DESIGN_SYSTEM.md), [Store API](STORE_API.md), [deployment](DEPLOYMENT.md).
 
 ## Chạy nhanh
 
@@ -19,7 +19,7 @@ npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
 npm run build
 ```
 
-FE chưa có npm test script; lệnh chạy các test Node đã track có trong hướng dẫn máy mới. Chỉ đổi tài liệu không cần chạy lại build/app suites.
+FE chạy test bằng `npm test` (sau build: `npm run test:build`). Chỉ đổi tài liệu không cần chạy lại build/app suites.
 
 ## Hiện trạng
 

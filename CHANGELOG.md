@@ -1,5 +1,12 @@
 # Changelog — LAH Public FE
 
+## 2026-12-21 — Sắp xếp lại cấu trúc thư mục
+
+- Thêm `npm test` (`node --test "src/**/*.test.js"`) và `npm run test:build` (resource-build sau build); cập nhật README, AGENTS, PROJECT_CONTEXT, hướng dẫn máy mới.
+- Đổi tên test cho khớp file được test: `cartReconcile.test.js` → `cartData.test.js`; gộp `utils/videoLoop.test.js` (test `contentApiCore`) vào `services/contentApiCore.test.js`.
+- Chuyển `DEPLOYMENT.md`, `STORE_API.md`, `LAH_DESIGN_SYSTEM.md` vào `docs/`; báo cáo theo ngày (`LANDING_REDESIGN_2026-11-07`, `PERFORMANCE_2026-11-18/19`) vào `docs/history/`; sửa mọi link.
+- Kiểm tra: build, `npm test` 68/68, `npm run test:build` 5/5, BE `npm test` 93/0, link Markdown hợp lệ. Chưa deploy.
+
 ## 2026-12-08 — Hiện email nhận hàng khi thanh toán
 
 - `CheckoutPage.jsx`: dưới mã QR và trên các trạng thái đã thanh toán, hết hạn, cần kiểm tra hiện "Download links go to <email>" kèm link mailto hỗ trợ có sẵn mã đơn. Email lấy từ form và lưu cùng đơn đang chờ trong sessionStorage (API không trả lại email); hợp đồng API không đổi.
@@ -163,4 +170,4 @@ Ghi nhận theo ngày Asia/Bangkok (UTC+7). Kết quả deployment được ghi 
 - Không đưa key Resend, token signing secret, DB password hoặc service-role key vào Vite.
 - Hiện chưa có công cụ soạn/gửi campaign, thanh toán hoặc đơn hàng hoàn chỉnh.
 
-Chi tiết: [STORE_API.md](STORE_API.md) và [nhật ký liên repo](https://github.com/thinhtranphamquang/Landing-page-LAH-be/blob/codex/backend-baseline-auth/docs/LAH_CHANGES_2026-11-06.md).
+Chi tiết: [STORE_API.md](docs/STORE_API.md) và [nhật ký liên repo](https://github.com/thinhtranphamquang/Landing-page-LAH-be/blob/codex/backend-baseline-auth/docs/LAH_CHANGES_2026-11-06.md).

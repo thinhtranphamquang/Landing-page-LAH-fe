@@ -56,7 +56,7 @@ Snapshot kết quả gọn được track tại `reports/PERFORMANCE_RESOURCE_20
 
 Mở local [bản trước](http://127.0.0.1:4190/) và [bản sau](http://127.0.0.1:4191/) khi hai server còn chạy. Reload ở DevTools Disable cache để so lần đầu; kiểm tra Home và các section, Store/cart/checkout và font trên mobile. Proxy chỉ đọc public content; newsletter/quote thao tác ghi không được gửi tới cloud từ preview này.
 
-Sau khi tạo PR đã kiểm tra HTTP trên Vercel Preview tại commit runtime `bae561f`: JS/CSS/WOFF2/WebP có hash trả 200 với `public, max-age=31536000, immutable`; Home, `/store/checkout` và `/newsletter/confirm` trả HTML 200 với `public, max-age=0, must-revalidate`; asset thiếu trả 404 text/plain, không bị rewrite sang HTML. URL asset thiếu vẫn mang header immutable theo namespace. Bằng chứng: [Preview headers](reports/PREVIEW_RESOURCE_HEADERS_2026-11-19.json). Commit bàn giao sau đó chỉ đổi tài liệu.
+Sau khi tạo PR đã kiểm tra HTTP trên Vercel Preview tại commit runtime `bae561f`: JS/CSS/WOFF2/WebP có hash trả 200 với `public, max-age=31536000, immutable`; Home, `/store/checkout` và `/newsletter/confirm` trả HTML 200 với `public, max-age=0, must-revalidate`; asset thiếu trả 404 text/plain, không bị rewrite sang HTML. URL asset thiếu vẫn mang header immutable theo namespace. Bằng chứng: [Preview headers](../reports/PREVIEW_RESOURCE_HEADERS_2026-11-19.json). Commit bàn giao sau đó chỉ đổi tài liệu.
 
 Chưa đo cold/repeat visit hoặc điện thoại thật trên Preview. Người dùng đã tự merge main/release trong lượt bàn giao; các phần nghiệm thu này vẫn chưa được chứng minh bởi báo cáo. Không triển khai CMS derivatives, aggregate API hoặc prerender trong đợt này.
 

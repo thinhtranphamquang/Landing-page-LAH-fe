@@ -1,9 +1,9 @@
 # LAH Public FE — Project context
 
-Cập nhật 27/11/2026. Trạng thái Production/cloud nằm trong handoff; file này mô tả source, route và hành vi FE. Đây là context hiện hành, thay các mô tả scaffold/mock cũ. Đọc [bàn giao liên repo](docs/PROJECT_HANDOFF.md), [máy mới](docs/NEW_DEVICE_SETUP.md) và [design system](LAH_DESIGN_SYSTEM.md).
+Cập nhật 27/11/2026. Trạng thái Production/cloud nằm trong handoff; file này mô tả source, route và hành vi FE. Đây là context hiện hành, thay các mô tả scaffold/mock cũ. Đọc [bàn giao liên repo](docs/PROJECT_HANDOFF.md), [máy mới](docs/NEW_DEVICE_SETUP.md) và [design system](docs/LAH_DESIGN_SYSTEM.md).
 
 
-Báo cáo theo đợt (lịch sử, đã lên Production): [hiệu năng 18/11](docs/PERFORMANCE_2026-11-18.md), [tài nguyên 19/11](docs/PERFORMANCE_2026-11-19.md).
+Báo cáo theo đợt (lịch sử, đã lên Production): [hiệu năng 18/11](docs/history/PERFORMANCE_2026-11-18.md), [tài nguyên 19/11](docs/history/PERFORMANCE_2026-11-19.md).
 
 ## Vai trò và source
 
@@ -48,15 +48,15 @@ Newsletter đã lưu server, Resend confirmation và explicit confirm/unsubscrib
 
 ## Tải tài nguyên (từ đợt 19/11)
 
-Hero dùng WebP desktop/portrait và preload theo route/viewport trước CSS; `vite.config.js` lấy API origin từ `VITE_API_URL`. Raleway/Epilogue local dùng chung; Inter theo commerce; full OFL đi cùng deploy ở `/licenses/`. App lazy-load Store/Product/Checkout/newsletter action, có loading/error retry; CartProvider thuộc CommerceLayout. `commerce.css` và `newsletter-action.css` đi cùng chunk, CSS dùng chung giữ global. Vercel cache một năm chỉ cho namespace Vite `/assets/fingerprinted/` với hash 8 ký tự và allowlist extension; asset thiếu không rewrite sang HTML. Chi tiết đo/giới hạn ở [báo cáo tài nguyên](docs/PERFORMANCE_2026-11-19.md). Media Published được tải từ CDN `lah-public-media`; FE preconnect tới origin `VITE_SUPABASE_URL` khi biến này có.
+Hero dùng WebP desktop/portrait và preload theo route/viewport trước CSS; `vite.config.js` lấy API origin từ `VITE_API_URL`. Raleway/Epilogue local dùng chung; Inter theo commerce; full OFL đi cùng deploy ở `/licenses/`. App lazy-load Store/Product/Checkout/newsletter action, có loading/error retry; CartProvider thuộc CommerceLayout. `commerce.css` và `newsletter-action.css` đi cùng chunk, CSS dùng chung giữ global. Vercel cache một năm chỉ cho namespace Vite `/assets/fingerprinted/` với hash 8 ký tự và allowlist extension; asset thiếu không rewrite sang HTML. Chi tiết đo/giới hạn ở [báo cáo tài nguyên](docs/history/PERFORMANCE_2026-11-19.md). Media Published được tải từ CDN `lah-public-media`; FE preconnect tới origin `VITE_SUPABASE_URL` khi biến này có.
 
 ## Kiểm chứng và deployment
 
-- `npm run build`; Node test files nằm trong `src/**`, chưa có npm test script. Cách chạy trên PowerShell có trong hướng dẫn máy mới.
-- Kết quả test gần nhất và phần chưa nghiệm thu: xem handoff. Sau `npm run build`, chạy thêm `node --test scripts/resource-build.test.js`.
+- `npm run build`; `npm test` chạy các test Node nằm cạnh source trong `src/**`.
+- Kết quả test gần nhất và phần chưa nghiệm thu: xem handoff. Sau `npm run build`, chạy thêm `npm run test:build`.
 - Vercel project `landing-page-lah-fe`, domain `www.leeanhhuy.com`, Production Branch `release`; main là Preview. Env Production: `VITE_API_URL`, `VITE_SUPABASE_URL`.
 - Các screenshot/QA scripts ignored trên máy cũ không phải dependency để build repo.
 
 ## Tài liệu tham khảo trong repo
 
-[Store contract](STORE_API.md), [deployment](DEPLOYMENT.md), [redesign report](docs/LANDING_REDESIGN_2026-11-07.md), [reference audit](docs/research/fuji-reference-audit.md), [changelog](CHANGELOG.md). Report/changelog theo ngày là lịch sử; snapshot ở docs/PROJECT_HANDOFF.md và source thực tế quyết định hiện trạng. Khi tiếp tục, đọc AGENTS và cập nhật bằng chứng mới, không phục hồi hành vi cũ theo ghi chú lịch sử.
+[Store contract](docs/STORE_API.md), [deployment](docs/DEPLOYMENT.md), [redesign report](docs/history/LANDING_REDESIGN_2026-11-07.md), [reference audit](docs/research/fuji-reference-audit.md), [changelog](CHANGELOG.md). Report/changelog theo ngày là lịch sử; snapshot ở docs/PROJECT_HANDOFF.md và source thực tế quyết định hiện trạng. Khi tiếp tục, đọc AGENTS và cập nhật bằng chứng mới, không phục hồi hành vi cũ theo ghi chú lịch sử.

@@ -1,7 +1,7 @@
 # Vercel deployment — updated 08/11/2026
 
 Current source/cloud evidence and outstanding acceptance are in
-[the cross-repo handoff](docs/PROJECT_HANDOFF.md). Do not repeat old fixes based on
+[the cross-repo handoff](PROJECT_HANDOFF.md). Do not repeat old fixes based on
 historical deployment notes.
 
 - Project: `landing-page-lah-fe`, team `2709tbbs-projects`.

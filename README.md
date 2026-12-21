@@ -73,7 +73,7 @@ Only public values belong in `.env.local` (API URL, Supabase URL). No backend se
 ## Tests
 
 ```bash
-node --test "src/**/*.test.js"   # 68 API client and utility tests (node:test)
+npm test                          # 68 API client and utility tests (node:test)
 ```
 
 ## Deployment
