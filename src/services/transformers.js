@@ -118,20 +118,6 @@ export function transformVideoItem(item) {
     status: item.status ?? "Published",
   };
 }
-
-export function transformTourShow(item) {
-  return {
-    id: item.id ?? item.tour_id ?? `${item.date}-${item.city}`,
-    tourName: item.tourName ?? item.tour_name ?? "LAH Tour",
-    city: item.city ?? "",
-    venue: item.venue ?? "",
-    date: formatApiDate(item.date ?? item.show_date),
-    detailsLabel: item.detailsLabel ?? item.details_label ?? "Details",
-    detailsUrl: item.detailsUrl ?? item.details_url ?? "#",
-    status: item.status ?? "Upcoming",
-  };
-}
-
 export function createPagination(items, page, pageSize, apiPagination = {}) {
   const total = apiPagination.total ?? items.length;
   const totalPages = apiPagination.totalPages ?? Math.max(1, Math.ceil(total / pageSize));

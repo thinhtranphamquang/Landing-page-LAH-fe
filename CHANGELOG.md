@@ -1,5 +1,12 @@
 # Changelog — LAH Public FE
 
+## 2026-12-21 — Dọn code chết và file thừa
+
+- Xoá `src/utils/storeData.js` (sản phẩm mẫu không ai dùng) và các mảng mẫu không dùng trong `siteData.js` (`musicItems`, `newsItems`, `newsCarouselSlides`, `videoItems`).
+- Xoá section `Tour.jsx` (không render) cùng `getTourShows`/`transformTourShow` (BE không mount `/tour`).
+- Xoá `public/videos/lah-video-teaser.mp4` (68 MB, chỉ dữ liệu mẫu tham chiếu) và `public/artist-intro.jpg` (trùng `src/assets/images/artist-intro.jpg`, không được dùng).
+- Kiểm tra: build, FE unit 68/68, resource-build 5/5, BE `npm test` 93/0 (test hợp đồng chéo repo). Chưa xem trên trình duyệt. Chưa deploy.
+
 ## 2026-12-08 — Hiện email nhận hàng khi thanh toán
 
 - `CheckoutPage.jsx`: dưới mã QR và trên các trạng thái đã thanh toán, hết hạn, cần kiểm tra hiện "Download links go to <email>" kèm link mailto hỗ trợ có sẵn mã đơn. Email lấy từ form và lưu cùng đơn đang chờ trong sessionStorage (API không trả lại email); hợp đồng API không đổi.
