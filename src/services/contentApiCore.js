@@ -1,4 +1,4 @@
-import { createPagination, transformNewsItem, transformMusicItem, transformVideoItem, transformTourShow } from "./transformers.js";
+import { createPagination, transformNewsItem, transformMusicItem, transformVideoItem } from "./transformers.js";
 
 export function createContentApi(client) {
   // Share only pending reads. Completed/error responses must not hide CMS edits
@@ -47,5 +47,5 @@ export function createContentApi(client) {
     }))).sort((a, b) => String(b.date || "").localeCompare(String(a.date || ""))).slice(0, 10);
     return { items, source: "api", error: null };
   };
-  return { getNews, getMusic, getVideos, getFeaturedVideo, getNewsCarousel, getTourShows: options => collection("/tour", transformTourShow, options) };
+  return { getNews, getMusic, getVideos, getFeaturedVideo, getNewsCarousel };
 }
