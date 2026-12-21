@@ -6,6 +6,12 @@
 - Đổi tên test cho khớp file được test: `cartReconcile.test.js` → `cartData.test.js`; gộp `utils/videoLoop.test.js` (test `contentApiCore`) vào `services/contentApiCore.test.js`.
 - Chuyển `DEPLOYMENT.md`, `STORE_API.md`, `LAH_DESIGN_SYSTEM.md` vào `docs/`; báo cáo theo ngày (`LANDING_REDESIGN_2026-11-07`, `PERFORMANCE_2026-11-18/19`) vào `docs/history/`; sửa mọi link.
 - Kiểm tra: build, `npm test` 68/68, `npm run test:build` 5/5, BE `npm test` 93/0, link Markdown hợp lệ. Chưa deploy.
+## 2026-12-21 — Dọn code chết và file thừa
+
+- Xoá `src/utils/storeData.js` (sản phẩm mẫu không ai dùng) và các mảng mẫu không dùng trong `siteData.js` (`musicItems`, `newsItems`, `newsCarouselSlides`, `videoItems`).
+- Xoá section `Tour.jsx` (không render) cùng `getTourShows`/`transformTourShow` (BE không mount `/tour`).
+- Xoá `public/videos/lah-video-teaser.mp4` (68 MB, chỉ dữ liệu mẫu tham chiếu) và `public/artist-intro.jpg` (trùng `src/assets/images/artist-intro.jpg`, không được dùng).
+- Kiểm tra: build, FE unit 68/68, resource-build 5/5, BE `npm test` 93/0 (test hợp đồng chéo repo). Chưa xem trên trình duyệt. Chưa deploy.
 
 ## 2026-12-08 — Hiện email nhận hàng khi thanh toán
 
