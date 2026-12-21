@@ -3,15 +3,15 @@
 ## Đọc trước khi sửa
 
 1. `PROJECT_CONTEXT.md` và `docs/PROJECT_HANDOFF.md`.
-2. `LAH_DESIGN_SYSTEM.md`, `package.json`; `docs/NEW_DEVICE_SETUP.md` nếu đổi máy.
-3. Source liên quan; Store đọc `STORE_API.md`, triển khai đọc `DEPLOYMENT.md`.
+2. `docs/LAH_DESIGN_SYSTEM.md`, `package.json`; `docs/NEW_DEVICE_SETUP.md` nếu đổi máy.
+3. Source liên quan; Store đọc `docs/STORE_API.md`, triển khai đọc `docs/DEPLOYMENT.md`.
 
 Repo này phụ trách landing/store/cart/checkout public và newsletter action pages. Admin ở `Landing-page-LAH-admin`, API/DB ở `Landing-page-LAH-be`. Nếu sửa chéo, đọc AGENTS của từng repo; không sửa UI admin cũ trong public FE. Context cần thiết đã track trong repo, không phụ thuộc chat cũ hay file root trên máy trước.
 
 ## Quy tắc
 
 - React/Vite, manual routing `src/App.jsx`; CSS thủ công. Home dùng `landing.css` và `landing-secondary.css` sau `global.css`; giữ Store/Checkout/email layouts. Không thêm UI framework khi chưa được yêu cầu.
-- **Redesign (mở từ 27/11/2026)**: phần nhìn (font, màu, layout, hero, nav, motion) chỉ đổi theo spec redesign đã được người dùng duyệt trong `docs/superpowers/specs/`. Chưa có spec duyệt thì giữ baseline `LAH_DESIGN_SYSTEM.md` (Raleway/lime/off-white/ink, logo LAH, nav NEWS/MUSIC/VIDEO/NEWSLETTER/STORE). Red marks trong screenshot là chú thích, không phải UI.
+- **Redesign (mở từ 27/11/2026)**: phần nhìn (font, màu, layout, hero, nav, motion) chỉ đổi theo spec redesign đã được người dùng duyệt trong `docs/superpowers/specs/`. Chưa có spec duyệt thì giữ baseline `docs/LAH_DESIGN_SYSTEM.md` (Raleway/lime/off-white/ink, logo LAH, nav NEWS/MUSIC/VIDEO/NEWSLETTER/STORE). Red marks trong screenshot là chú thích, không phải UI.
 - Luôn giữ dù redesign: H1 cho trình đọc màn hình, keyboard/focus, reduced motion; video nền native MP4 muted lặp toàn clip với poster fallback và offscreen/hidden/modal guards; không YouTube iframe nền/Pause, full YouTube chỉ trong Play modal; lazy-load Store/Product/Checkout/newsletter; contract API/cart/checkout không đổi.
 - CMS chỉ Published; không dùng mock/localStorage sample để che lỗi API. Music Stream/MV/Shop độc lập. Không dùng clip QA hoặc tài sản Fuji Kaze làm nội dung Production.
 - Env đúng là `VITE_API_URL` có `/api`, không VITE_API_BASE_URL. Không DB/service-role/Resend secret trong Vite. Không ghi đè `.env` đã có hoặc in secret.
@@ -21,7 +21,7 @@ Repo này phụ trách landing/store/cart/checkout public và newsletter action 
 
 ## Kiểm chứng và bàn giao
 
-- Code: `npm run build` và Node tests liên quan. FE chưa có npm test script; lệnh quét test có trong `docs/NEW_DEVICE_SETUP.md`. UI/motion/media cần browser QA phù hợp, kiểm tra mobile, keyboard và reduced motion.
+- Code: `npm run build` và Node tests liên quan. `npm test` (unit), sau build `npm run test:build`. UI/motion/media cần browser QA phù hợp, kiểm tra mobile, keyboard và reduced motion.
 - Docs-only: kiểm tra link/path, scripts, diff và secret; không cần chạy lại app suites.
 - Không đánh đồng build/fixture local với Production. Giữ rõ ngày, source SHA, test thực chạy và giới hạn.
 - Cập nhật docs đã track sau công việc đáng kể. `docs/PROJECT_HANDOFF.md` và `docs/NEW_DEVICE_SETUP.md` có bản đồng nhất trong ba repo; cập nhật cùng đợt khi quyết định chung đổi. Handoff là snapshot hiện trạng: sửa/ghi đè dòng liên quan, không thêm mục "Cập nhật ngày" lên đầu; chi tiết theo đợt vào `CHANGELOG.md`. Giữ AGENTS ngắn, chi tiết ở docs.

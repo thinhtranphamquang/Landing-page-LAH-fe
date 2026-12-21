@@ -3,7 +3,7 @@
 **Current state — 08 November:** FE PR15/16, BE PR12/13 and Admin PR7 have merged.
 The private bucket and migrations were applied; FE/BE Production was verified READY.
 Admin deployment and live upload acceptance remain to be checked. See the
-[current handoff](PROJECT_HANDOFF.md). The final behavior is the Admin-managed
+[current handoff](../PROJECT_HANDOFF.md). The final behavior is the Admin-managed
 native video loop with simplified Hero. Earlier YouTube background/Pause,
 whole-file loop, pending setup and hold-on-commits notes below are dated history,
 not instructions to restore old behavior or repeat cloud setup.
@@ -28,7 +28,7 @@ The user subsequently requested faster scrolling and the reference screenshot's 
 - Public FE only. React19/Vite8, existing Raleway/LAH logo, stage photograph and real Published CMS content. No new dependencies, source artwork/font downloads, Next/Tailwind migration or API changes.
 - Full-height artist Hero, fixed desktop rails, organic lime NEWS carousel, individual MUSIC releases, muted VIDEO preview/sound modal, unboxed newsletter form, typographic Store entry and useful footer.
 - Mobile uses a full-screen menu, content-led heights and natural scroll. Desktop snap is 480ms only when all sections fit the viewport; long content/short screens/reduced motion retain normal scrolling. Menu focus, Escape, destination focus and footer access are explicit.
-- The five existing navigation destinations remain. Reference detail pages, TOUR/GALLERY/PROFILE are excluded. Full route mapping and measured source behavior: [reference audit](research/fuji-reference-audit.md).
+- The five existing navigation destinations remain. Reference detail pages, TOUR/GALLERY/PROFILE are excluded. Full route mapping and measured source behavior: [reference audit](../research/fuji-reference-audit.md).
 
 ## Preserved behavior
 

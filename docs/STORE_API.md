@@ -1,7 +1,7 @@
 # Public API integration — updated 2026-11-27
 
-See [current handoff](docs/PROJECT_HANDOFF.md) and
-[new-device setup](docs/NEW_DEVICE_SETUP.md) for current Git/cloud state.
+See [current handoff](PROJECT_HANDOFF.md) and
+[new-device setup](NEW_DEVICE_SETUP.md) for current Git/cloud state.
 
 `VITE_API_URL` defaults to `http://localhost:3001/api`; restart Vite after changing
 it. The tracked `.env.example` documents this public URL and port 3001;

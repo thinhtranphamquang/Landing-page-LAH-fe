@@ -16,7 +16,7 @@ Last updated: 2026-11-27
   - Chỉ dữ liệu CMS Published, không sample fallback.
   - Lazy-load Store/Product/Checkout/newsletter.
   - Contract API/cart/checkout giữ nguyên.
-- Video nền hiện hành: Admin nén clip 10–20 giây, MP4 ≤ 15 MiB; landing lặp toàn bộ file. Các mốc `teaserStartSeconds`/`teaserEndSeconds` cũ bị bỏ qua. Hiện trạng chi tiết xem [bàn giao](docs/PROJECT_HANDOFF.md).
+- Video nền hiện hành: Admin nén clip 10–20 giây, MP4 ≤ 15 MiB; landing lặp toàn bộ file. Các mốc `teaserStartSeconds`/`teaserEndSeconds` cũ bị bỏ qua. Hiện trạng chi tiết xem [bàn giao](PROJECT_HANDOFF.md).
 
 ## Cập nhật redesign được duyệt — 07/11/2026
 

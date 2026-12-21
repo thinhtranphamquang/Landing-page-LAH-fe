@@ -87,3 +87,10 @@ test('absolute public CDN media URLs pass through unchanged while API media path
   assert.equal(items[1].imageUrl, 'https://api.example.test/api/media/abc');
   assert.equal(items[1].teaserUrl, 'https://api.example.test/api/video-media/def');
 });
+
+test('published video maps private media route to API origin and preserves loop fields', async () => {
+  const api = createContentApi({defaults:{baseURL:'https://api.example.com/api'},get:async()=>({data:[{id:'clip',title:'Clip',status:'Published',teaserUrl:'/api/video-media/clip.mp4',teaserStartSeconds:80,teaserEndSeconds:92}]})});
+  const {video}=await api.getFeaturedVideo();
+  assert.equal(video.teaserUrl,'https://api.example.com/api/video-media/clip.mp4');
+  assert.equal(video.teaserStartSeconds,80); assert.equal(video.teaserEndSeconds,92);
+});
